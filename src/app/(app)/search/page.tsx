@@ -10,7 +10,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{q
  let results:Result[]=[];let error="";
  if(query.length===1)error="Enter at least 2 characters to discover members.";
  else if(query.length>=2){
-  const {data,rpcError}=await supabase.rpc("discover_conectida_members",{p_query:query});
+  const {data,error:rpcError}=await supabase.rpc("discover_conectida_members",{p_query:query});
   if(rpcError)error="Member discovery is temporarily unavailable. Please try again.";
   else results=(data??[]) as Result[];
  }
