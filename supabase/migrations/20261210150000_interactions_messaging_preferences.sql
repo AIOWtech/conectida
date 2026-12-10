@@ -112,8 +112,8 @@ for insert to authenticated with check (private.can_send_conectida_message(messa
 create policy "Senders can delete their own messages" on public.messages
 for delete to authenticated using (sender_id = (select auth.uid()));
 create policy "Members can update message read status" on public.messages
-for update to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())))
-with check (exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = (select auth.uid())));
+for update to authenticated using (sender_id <> (select auth.uid()) and exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())))
+with check (sender_id <> (select auth.uid()) and exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())));
 revoke update on public.messages from authenticated;
 grant update (read_at) on public.messages to authenticated;
 
