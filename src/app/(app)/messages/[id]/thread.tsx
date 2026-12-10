@@ -1,9 +1,10 @@
 "use client";
-import {FormEvent,useState} from "react";
+import {FormEvent,useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 type Message={id:string;sender_id:string;body:string;created_at:string};
 export default function MessageThread({conversationId,currentUserId,initialMessages}:{conversationId:string;currentUserId:string;initialMessages:Message[]}){
  const [messages,setMessages]=useState(initialMessages);const [body,setBody]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ useEffect(()=>{const supabase=createClient();const channel=supabase.channel("conectida-messages-"+conversationId).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversationId},payload=>{const incoming=payload.new as Message;setMessages(rows=>rows.some(row=>row.id===incoming.id)?rows:[...rows,incoming]);}).subscribe();return()=>{void supabase.removeChannel(channel);};},[conversationId]);
  async function send(event:FormEvent<HTMLFormElement>){event.preventDefault();const clean=body.trim();if(!clean||clean.length>4000)return;setBusy(true);setError("");
   try{const supabase=createClient();const {data:auth}=await supabase.auth.getUser();if(!auth.user||auth.user.id!==currentUserId)throw new Error("Your session expired. Sign in again.");const {data,error}=await supabase.from("messages").insert({conversation_id:conversationId,sender_id:currentUserId,body:clean}).select("id,sender_id,body,created_at").single();if(error)throw error;setMessages(rows=>[...rows,data as Message]);setBody("");}
   catch(e){setError(e instanceof Error?e.message:"Message could not be sent.");}finally{setBusy(false);}
