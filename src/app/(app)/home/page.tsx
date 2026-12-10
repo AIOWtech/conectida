@@ -65,8 +65,7 @@ export default async function HomePage() {
         </Link>
         <div className="social-search-wrap">
           <span aria-hidden="true">⌕</span>
-          <input aria-label="Search Conectida" placeholder="Search people, topics and communities" disabled />
-          <UnderProduction compact />
+          <Link href="/search" className="social-search-link">Search by exact username</Link>
         </div>
         <div className="social-top-actions">
           <span className="top-production-note">Some features are still being built</span>
@@ -81,6 +80,9 @@ export default async function HomePage() {
           <div className="rail-section-label">YOUR NETWORK</div>
           <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
           <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
+          <Link href="/search" className="rail-link"><span>⌕</span> Find a member</Link>
+          <Link href="/saved" className="rail-link"><span>☆</span> Saved posts</Link>
+          <Link href="/messages" className="rail-link"><span>✉</span> Messages</Link>
           <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
@@ -168,6 +170,7 @@ export default async function HomePage() {
       <nav className="mobile-social-nav" aria-label="Mobile navigation">
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
         <Link href="/connections"><span>♧</span>Connections</Link>
+        <Link href="/search"><span>⌕</span>Find</Link>
         <span><span>✚</span>Create <UnderProduction compact /></span>
         <Link href="/notifications"><span>♧</span>Alerts{unreadCount ? <small> · {unreadCount}</small> : null}</Link>
         <Link href="/profile"><span>◉</span>Profile</Link>
