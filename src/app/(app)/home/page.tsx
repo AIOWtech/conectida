@@ -21,14 +21,32 @@ export default async function HomePage() {
 
   if (!profile?.onboarding_completed) redirect("/onboarding");
 
-  const { data: postData, error: postsError } = await supabase
-    .from("posts")
-    .select("id,body,created_at")
-    .eq("author_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  const { data: acceptedConnections } = await supabase
+    .from("connection_requests")
+    .select("requester_id,recipient_id")
+    .eq("status", "accepted")
+    .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`);
 
-  const posts = (postData ?? []) as PostRecord[];
+  const connectionIds = (acceptedConnections ?? []).map((connection) =>
+    connection.requester_id === userId ? connection.recipient_id : connection.requester_id
+  );
+  const authorIds = [userId, ...connectionIds];
+
+  const [{ data: postData, error: postsError }, { data: authorProfiles }] = await Promise.all([
+    supabase.from("posts").select("id,author_id,body,created_at")
+      .in("author_id", authorIds).order("created_at", { ascending: false }).limit(50),
+    supabase.from("profiles").select("id,display_name,username,avatar_url").in("id", authorIds),
+  ]);
+
+  const authorById = new Map((authorProfiles ?? []).map((author) => [author.id, author]));
+  const posts: PostRecord[] = (postData ?? []).map((post) => {
+    const author = authorById.get(post.author_id);
+    return {
+      ...post,
+      author_name: post.author_id === userId ? "You" : (author?.display_name || author?.username || "Conectida member"),
+      author_username: author?.username ?? null,
+    };
+  });
   const displayName = profile.display_name || profile.username;
   const initials = displayName.slice(0, 1).toUpperCase();
 
@@ -56,7 +74,7 @@ export default async function HomePage() {
         <aside className="social-left-rail" aria-label="Main navigation">
           <div className="rail-section-label">YOUR NETWORK</div>
           <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
-          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
+          <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>\n          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
@@ -95,7 +113,7 @@ export default async function HomePage() {
 
           <div className="feed-notice">
             <span className="notice-icon">✦</span>
-            <div><strong>Conectida is taking shape.</strong><p>You&apos;re seeing real posts from your account. Shared feeds, discovery and social interactions are under production.</p></div>
+            <div><strong>Conectida is taking shape.</strong><p>Real posts from you and your accepted connections appear here. Pending requests never unlock private posts.</p></div>
           </div>
 
           <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
@@ -130,7 +148,7 @@ export default async function HomePage() {
           <section className="right-card account-card">
             <div className="right-card-heading"><h3>Your account</h3><span className="account-type-pill">{profile.account_type}</span></div>
             <div className="account-card-user"><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></div>
-            <div className="account-private-note">Your profile and posts are private by default while privacy and connection controls are being developed.</div>
+            <div className="account-private-note">Your profile and posts are private by default. Only connections you approve can view your posts.</div>
           </section>
 
           <footer className="social-footer">
@@ -142,7 +160,7 @@ export default async function HomePage() {
 
       <nav className="mobile-social-nav" aria-label="Mobile navigation">
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
-        <span><span>◎</span>Explore <UnderProduction compact /></span>
+        <Link href="/connections"><span>♧</span>Connections</Link>
         <span><span>✚</span>Create <UnderProduction compact /></span>
         <span><span>♧</span>Alerts <UnderProduction compact /></span>
         <span><span>◉</span>Profile <UnderProduction compact /></span>
