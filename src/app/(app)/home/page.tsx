@@ -167,7 +167,7 @@ export default async function HomePage() {
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
         <Link href="/connections"><span>♧</span>Connections</Link>
         <Link href="/search"><span>⌕</span>Find</Link>
-        <span><span>✚</span>Create <UnderProduction compact /></span>
+        <Link href="/communities"><span>▤</span>Groups</Link>
         <Link href="/notifications"><span>♧</span>Alerts{unreadCount ? <small> · {unreadCount}</small> : null}</Link>
         <Link href="/profile"><span>◉</span>Profile</Link>
       </nav>
