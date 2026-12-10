@@ -38,20 +38,20 @@ grant update (status) on public.community_members to authenticated;
 
 create or replace function private.is_community_member(p_community_id uuid, p_user_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $function$
   select exists (select 1 from public.community_members cm
     where cm.community_id = p_community_id and cm.user_id = p_user_id and cm.status = 'active');
-$;
+$function$;
 revoke all on function private.is_community_member(uuid,uuid) from public, anon;
 grant execute on function private.is_community_member(uuid,uuid) to authenticated;
 
 create or replace function private.is_community_manager(p_community_id uuid, p_user_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $function$
   select exists (select 1 from public.community_members cm
     where cm.community_id = p_community_id and cm.user_id = p_user_id
       and cm.status = 'active' and cm.role in ('owner','moderator'));
-$;
+$function$;
 revoke all on function private.is_community_manager(uuid,uuid) from public, anon;
 grant execute on function private.is_community_manager(uuid,uuid) to authenticated;
 create policy "Members can view their own membership and active peers" on public.community_members
@@ -70,13 +70,13 @@ for delete to authenticated using (user_id = (select auth.uid()) and role <> 'ow
 
 create or replace function private.add_community_creator()
 returns trigger language plpgsql security definer set search_path = ''
-as $$
+as $function$
 begin
   insert into public.community_members(community_id,user_id,role,status)
   values (new.id,new.created_by,'owner','active');
   return new;
 end;
-$$;
+$function$;
 revoke all on function private.add_community_creator() from public, anon, authenticated;
 create trigger community_creator_membership after insert on public.communities
 for each row execute function private.add_community_creator();
@@ -214,7 +214,7 @@ using (user_id = (select auth.uid()));
 -- Join requests use a shared exact slug; no public community directory is exposed.
 create or replace function private.request_community_join(p_slug text)
 returns uuid language plpgsql security definer set search_path = ''
-as $$
+as $function$
 declare
   v_user uuid := auth.uid();
   v_community uuid;
@@ -227,11 +227,11 @@ begin
   on conflict (community_id,user_id) do nothing;
   return v_community;
 end;
-$$;
+$function$;
 revoke all on function private.request_community_join(text) from public, anon, authenticated;
 grant execute on function private.request_community_join(text) to authenticated;
 create or replace function public.request_community_join(p_slug text)
 returns uuid language sql security invoker set search_path = ''
-as $$ select private.request_community_join(p_slug); $$;
+as $function$ select private.request_community_join(p_slug); $$;
 revoke all on function public.request_community_join(text) from public, anon;
 grant execute on function public.request_community_join(text) to authenticated;
