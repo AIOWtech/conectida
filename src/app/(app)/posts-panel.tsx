@@ -115,9 +115,13 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
         />
         <div className="composer-footer">
           <span>{body.length}/3000</span>
-          <button type="submit" disabled={busy || !body.trim()}>
-            {busy ? "Publishing…" : "Publish post"} <span aria-hidden="true">↗</span>
-          </button>
+          <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <button type="button" onClick={saveDraft} disabled={draftBusy || !body.trim()}>{draftBusy ? "Saving…" : "Save draft"}</button>
+            {editingPostId ? <button type="button" onClick={()=>{setEditingPostId(null);setBody(initialDraft);}}>Cancel edit</button> : null}
+            <button type="submit" disabled={busy || !body.trim()}>
+              {busy ? "Saving…" : editingPostId ? "Save changes" : "Publish post"} <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         </div>
       </form>
 
@@ -143,15 +147,18 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
                 </div>
               </div>
               {post.author_id === currentUserId && (
-                <button
-                  type="button"
-                  className="post-delete"
-                  onClick={() => removePost(post.id)}
-                  disabled={deletingId === post.id}
-                  aria-label="Delete this post"
-                >
-                  {deletingId === post.id ? "Deleting…" : "Delete"}
-                </button>
+                <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                  <button type="button" className="post-delete" onClick={()=>{setEditingPostId(post.id);setBody(post.body);window.scrollTo({top:0,behavior:"smooth"});}} aria-label="Edit this post">Edit</button>
+                  <button
+                    type="button"
+                    className="post-delete"
+                    onClick={() => removePost(post.id)}
+                    disabled={deletingId === post.id}
+                    aria-label="Delete this post"
+                  >
+                    {deletingId === post.id ? "Deleting…" : "Delete"}
+                  </button>
+                </div>
               )}
             </div>
             <p className="post-body">{post.body}</p>
