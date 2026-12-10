@@ -37,7 +37,7 @@ export default async function HomePage() {
   );
   const authorIds = [userId, ...connectionIds];
 
-  const [{ data: postData, error: postsError }, { data: authorProfiles }] = await Promise.all([
+  const [{ data: postData, error: postsError }, { data: authorProfiles }, { data: savedDraft }] = await Promise.all([
     supabase.from("posts").select("id,author_id,body,created_at")
       .in("author_id", authorIds).order("created_at", { ascending: false }).limit(50),
     supabase.from("profiles").select("id,display_name,username").in("id", authorIds),
@@ -124,7 +124,7 @@ export default async function HomePage() {
             <div><strong>Your network, with your permission.</strong><p>Real posts from you and accepted connections appear here. A pending request never unlocks private posts.</p></div>
           </div>
 
-          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
+          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} initialDraft={savedDraft?.body ?? ""} />
         </section>
 
         <aside className="social-right-rail" aria-label="Conectida updates">
