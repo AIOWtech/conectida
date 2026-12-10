@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PostsPanel, { type PostRecord } from "../posts-panel";
 
+function UnderProduction({ compact = false }: { compact?: boolean }) {
+  return <span className={compact ? "production-tag production-tag-small" : "production-tag"}>Under production</span>;
+}
+
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -25,25 +29,124 @@ export default async function HomePage() {
     .limit(30);
 
   const posts = (postData ?? []) as PostRecord[];
+  const displayName = profile.display_name || profile.username;
+  const initials = displayName.slice(0, 1).toUpperCase();
 
   return (
-    <main className="member-shell">
-      <header className="app-topbar">
-        <Link href="/" className="app-brand"><span className="auth-brand-mark"><i /><i /><i /><i /></span> conectida<span>.</span></Link>
-        <form action="/auth/signout" method="post"><button className="app-logout" type="submit">Sign out</button></form>
-      </header>
-      <section className="member-welcome">
-        <div className="auth-kicker">YOUR CONECTIDA SPACE</div>
-        <h1>Welcome, {profile.display_name || profile.username}.</h1>
-        <p>Your account is ready. Start shaping your space by sharing your first update.</p>
-        <div className="member-status"><span /> Profile created · @{profile.username} · {profile.account_type}</div>
-        <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
-        <div className="member-next">
-          <h2>What comes next</h2>
-          <p>Following, shared feeds, comments, and reactions are the next parts of Social Core. Your profile and posts remain private while those controls are built.</p>
-          <Link href="/onboarding">Review your interests <span>↗</span></Link>
+    <main className="social-app-shell">
+      <header className="social-topbar">
+        <Link href="/home" className="social-brand" aria-label="Conectida home">
+          <span className="social-brand-mark"><i /><i /><i /><i /></span>
+          <span>conectida<span className="brand-period">.</span></span>
+        </Link>
+        <div className="social-search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input aria-label="Search Conectida" placeholder="Search people, topics and communities" disabled />
+          <UnderProduction compact />
         </div>
-      </section>
+        <div className="social-top-actions">
+          <span className="top-production-note">Some features are still being built</span>
+          <form action="/auth/signout" method="post">
+            <button className="social-signout" type="submit">Sign out</button>
+          </form>
+        </div>
+      </header>
+
+      <div className="social-layout">
+        <aside className="social-left-rail" aria-label="Main navigation">
+          <div className="rail-section-label">YOUR NETWORK</div>
+          <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
+          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
+          <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
+          <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
+          <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
+          <div className="rail-link rail-link-muted"><span>♧</span> Notifications <UnderProduction compact /></div>
+
+          <div className="rail-divider" />
+          <div className="rail-section-label">YOUR SPACES</div>
+          <div className="rail-space"><span className="space-icon space-violet">⌘</span><span>Technology</span></div>
+          <div className="rail-space"><span className="space-icon space-blue">✳</span><span>Science</span></div>
+          <div className="rail-space"><span className="space-icon space-orange">✺</span><span>Creative arts</span></div>
+          <div className="rail-space"><span className="space-icon space-green">↗</span><span>Business</span></div>
+          <p className="rail-footnote">Your interests shape the communities you’ll be able to explore.</p>
+
+          <div className="rail-account">
+            <span className="account-avatar">{initials}</span>
+            <span className="rail-account-copy"><strong>{displayName}</strong><small>@{profile.username}</small></span>
+            <span className="account-menu">···</span>
+          </div>
+        </aside>
+
+        <section className="social-main-column">
+          <div className="feed-heading">
+            <div>
+              <div className="feed-eyebrow">THURSDAY · YOUR CONECTIDA</div>
+              <h1>Your home</h1>
+              <p>A space for your ideas, interests and connections.</p>
+            </div>
+            <span className="private-indicator"><span /> Private space</span>
+          </div>
+
+          <div className="feed-tabs" aria-label="Feed views">
+            <span className="feed-tab feed-tab-active">Your posts</span>
+            <span className="feed-tab feed-tab-disabled">Following <UnderProduction compact /></span>
+            <span className="feed-tab feed-tab-disabled">Discover <UnderProduction compact /></span>
+          </div>
+
+          <div className="feed-notice">
+            <span className="notice-icon">✦</span>
+            <div><strong>Conectida is taking shape.</strong><p>You're seeing real posts from your account. Shared feeds, discovery and social interactions are under production.</p></div>
+          </div>
+
+          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
+        </section>
+
+        <aside className="social-right-rail" aria-label="Conectida updates">
+          <section className="right-card welcome-card">
+            <div className="welcome-card-art"><span>✳</span><i /><i /><i /></div>
+            <div className="welcome-card-body">
+              <div className="right-card-kicker">WELCOME TO CONECTIDA</div>
+              <h2>One world.<br />Many perspectives.</h2>
+              <p>Bring every side of your curiosity into one connected space.</p>
+            </div>
+          </section>
+
+          <section className="right-card">
+            <div className="right-card-heading"><h3>Explore communities</h3><UnderProduction compact /></div>
+            <p className="right-card-description">Find conversations around the things you care about.</p>
+            <div className="coming-list">
+              <div><span className="coming-icon coming-purple">⌘</span><span><strong>Technology</strong><small>Community space</small></span></div>
+              <div><span className="coming-icon coming-blue">✳</span><span><strong>Science</strong><small>Community space</small></span></div>
+              <div><span className="coming-icon coming-orange">✺</span><span><strong>Creative arts</strong><small>Community space</small></span></div>
+            </div>
+          </section>
+
+          <section className="right-card crossconnect-card">
+            <div className="right-card-heading"><h3>CrossConnect</h3><UnderProduction compact /></div>
+            <div className="crossconnect-symbol">✳</div>
+            <p>Discover people whose skills and interests complement yours — even across different fields.</p>
+          </section>
+
+          <section className="right-card account-card">
+            <div className="right-card-heading"><h3>Your account</h3><span className="account-type-pill">{profile.account_type}</span></div>
+            <div className="account-card-user"><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></div>
+            <div className="account-private-note">Your profile and posts are private by default while privacy and connection controls are being developed.</div>
+          </section>
+
+          <footer className="social-footer">
+            <span>About</span><span>Privacy</span><span>Guidelines</span><span>Help</span>
+            <p>© {new Date().getFullYear()} Conectida · AIOWtech</p>
+          </footer>
+        </aside>
+      </div>
+
+      <nav className="mobile-social-nav" aria-label="Mobile navigation">
+        <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
+        <span><span>◎</span>Explore <UnderProduction compact /></span>
+        <span><span>✚</span>Create</span>
+        <span><span>♧</span>Alerts <UnderProduction compact /></span>
+        <span><span>◉</span>Profile <UnderProduction compact /></span>
+      </nav>
     </main>
   );
 }
