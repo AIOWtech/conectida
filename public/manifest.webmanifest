@@ -1,0 +1,17 @@
+{
+  "name": "Conectida",
+  "short_name": "Conectida",
+  "description": "One global network for people, interests, and ideas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
