@@ -80,9 +80,9 @@ grant insert, update, delete on public.messages to authenticated;
 create policy "Conversation members can view conversations" on public.conversations
 for select to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id = (select auth.uid())));
 create policy "Members can view their conversation membership" on public.conversation_members
-for select to authenticated using (user_id = (select auth.uid()) or exists (select 1 from public.conversation_members mine where mine.conversation_id = conversation_id and mine.user_id = (select auth.uid())));
+for select to authenticated using (user_id = (select auth.uid()));
 create policy "Conversation members can read messages" on public.messages
-for select to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = (select auth.uid())));
+for select to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())));
 create policy "Members can send messages in their conversations" on public.messages
 for insert to authenticated with check (
   sender_id = (select auth.uid())
@@ -92,7 +92,7 @@ for insert to authenticated with check (
     join public.connection_requests cr on cr.status = 'accepted'
       and ((cr.requester_id = mine.user_id and cr.recipient_id = other.user_id)
         or (cr.recipient_id = mine.user_id and cr.requester_id = other.user_id))
-    where mine.conversation_id = conversation_id and mine.user_id = (select auth.uid())
+    where mine.conversation_id = messages.conversation_id and mine.user_id = (select auth.uid())
       and not exists (
         select 1 from public.blocks b
         where (b.blocker_id = mine.user_id and b.blocked_id = other.user_id)
