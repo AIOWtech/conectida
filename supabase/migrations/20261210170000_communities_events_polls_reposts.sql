@@ -210,3 +210,28 @@ create policy "Members can repost visible posts" on public.post_reposts for inse
 with check (user_id = (select auth.uid()) and exists (select 1 from public.posts p where p.id = post_id));
 create policy "Members can remove their reposts" on public.post_reposts for delete to authenticated
 using (user_id = (select auth.uid()));
+
+-- Join requests use a shared exact slug; no public community directory is exposed.
+create or replace function private.request_community_join(p_slug text)
+returns uuid language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_community uuid;
+begin
+  if v_user is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  select id into v_community from public.communities where slug = lower(btrim(p_slug)) limit 1;
+  if v_community is null then raise exception 'No community found for that invite slug'; end if;
+  insert into public.community_members(community_id,user_id,role,status)
+  values (v_community,v_user,'member','pending')
+  on conflict (community_id,user_id) do nothing;
+  return v_community;
+end;
+$$;
+revoke all on function private.request_community_join(text) from public, anon, authenticated;
+grant execute on function private.request_community_join(text) to authenticated;
+create or replace function public.request_community_join(p_slug text)
+returns uuid language sql security invoker set search_path = ''
+as $$ select private.request_community_join(p_slug); $$;
+revoke all on function public.request_community_join(text) from public, anon;
+grant execute on function public.request_community_join(text) to authenticated;
