@@ -48,6 +48,4 @@ export default function CommunityActions({currentUserId}:{currentUserId:string})
 }
 const wrap:React.CSSProperties={display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:12};
 const form:React.CSSProperties={padding:18,background:"#fff",border:"1px solid #e7eaf1",borderRadius:13,display:"grid",gap:10};
-const input:React.CSSProperties={width:"100%",padding:11,border:"1px solid #e2e6ef",borderRadius:8,font:"inherit",fontSize:12};
-const button:React.CSSProperties={justifySelf:"start",padding:"10px 14px",border:0,borderRadius:8,background:"#705bd9",color:"#fff",fontWeight:700,cursor:"pointer"};
 const notice:React.CSSProperties={gridColumn:"1/-1",margin:0,fontSize:12,color:"#705bd9"};
