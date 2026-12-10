@@ -235,7 +235,7 @@ revoke all on function private.request_community_join(text) from public, anon, a
 grant execute on function private.request_community_join(text) to authenticated;
 create or replace function public.request_community_join(p_slug text)
 returns uuid language sql security invoker set search_path = ''
-as $function$ select private.request_community_join(p_slug); $$;
+as $function$ select private.request_community_join(p_slug); $function$;
 revoke all on function public.request_community_join(text) from public, anon;
 grant execute on function public.request_community_join(text) to authenticated;
 
