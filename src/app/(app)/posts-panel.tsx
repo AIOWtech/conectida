@@ -127,7 +127,7 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
         <span className="timeline-count">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
       </div>
 
-      <form className="post-composer" onSubmit={publish}>
+      <form id="create-post" className="post-composer" onSubmit={publish}>
         <label htmlFor="new-post">What would you like to share?</label>
         <textarea
           id="new-post"
