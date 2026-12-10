@@ -75,9 +75,10 @@ export default function HomePage() {
             Conectida brings people and communities across every field into one connected world.
           </p>
           <div className="hero-actions">
-            <a className="button-primary" href="#fields">Explore the network <span aria-hidden="true">↗</span></a>
-            <a className="button-secondary" href="#how-it-works">Get to know us <span aria-hidden="true">↓</span></a>
+            <a className="button-primary" href="/signup">Create your account <span aria-hidden="true">↗</span></a>
+            <a className="button-secondary" href="/login">Log in to Conectida <span aria-hidden="true">→</span></a>
           </div>
+          <p className="hero-signup-note">New here? Join the network in a few steps.</p>
           <div className="hero-footnote"><span className="orbit-icon">◎</span> One world. Different fields. Connected people.</div>
         </div>
 
