@@ -83,27 +83,36 @@ create policy "Members can view their conversation membership" on public.convers
 for select to authenticated using (user_id = (select auth.uid()));
 create policy "Conversation members can read messages" on public.messages
 for select to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())));
+create or replace function private.can_send_conectida_message(p_conversation_id uuid, p_sender_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p_sender_id = auth.uid()
+    and exists (
+      select 1 from public.conversation_members mine
+      join public.conversation_members other on other.conversation_id = mine.conversation_id and other.user_id <> mine.user_id
+      join public.connection_requests cr on cr.status = 'accepted'
+        and ((cr.requester_id = mine.user_id and cr.recipient_id = other.user_id)
+          or (cr.recipient_id = mine.user_id and cr.requester_id = other.user_id))
+      where mine.conversation_id = p_conversation_id and mine.user_id = p_sender_id
+        and not exists (
+          select 1 from public.user_blocks b
+          where (b.blocker_id = mine.user_id and b.blocked_id = other.user_id)
+             or (b.blocker_id = other.user_id and b.blocked_id = mine.user_id)
+        )
+    );
+$$;
+revoke all on function private.can_send_conectida_message(uuid,uuid) from public, anon, authenticated;
+grant execute on function private.can_send_conectida_message(uuid,uuid) to authenticated;
 create policy "Members can send messages in their conversations" on public.messages
-for insert to authenticated with check (
-  sender_id = (select auth.uid())
-  and exists (
-    select 1 from public.conversation_members mine
-    join public.conversation_members other on other.conversation_id = mine.conversation_id and other.user_id <> mine.user_id
-    join public.connection_requests cr on cr.status = 'accepted'
-      and ((cr.requester_id = mine.user_id and cr.recipient_id = other.user_id)
-        or (cr.recipient_id = mine.user_id and cr.requester_id = other.user_id))
-    where mine.conversation_id = messages.conversation_id and mine.user_id = (select auth.uid())
-      and not exists (
-        select 1 from public.blocks b
-        where (b.blocker_id = mine.user_id and b.blocked_id = other.user_id)
-           or (b.blocker_id = other.user_id and b.blocked_id = mine.user_id)
-      )
-  )
-);
+for insert to authenticated with check (private.can_send_conectida_message(messages.conversation_id, messages.sender_id));
 create policy "Senders can delete their own messages" on public.messages
 for delete to authenticated using (sender_id = (select auth.uid()));
 create policy "Members can update message read status" on public.messages
-for update to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = (select auth.uid())))
+for update to authenticated using (exists (select 1 from public.conversation_members cm where cm.conversation_id = messages.conversation_id and cm.user_id = (select auth.uid())))
 with check (exists (select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = (select auth.uid())));
 revoke update on public.messages from authenticated;
 grant update (read_at) on public.messages to authenticated;
@@ -140,7 +149,7 @@ begin
       and ((cr.requester_id = v_me and cr.recipient_id = p_other_user)
         or (cr.recipient_id = v_me and cr.requester_id = p_other_user))
   ) then raise exception 'Messaging is available to accepted connections only'; end if;
-  if exists (select 1 from public.blocks b where (b.blocker_id = v_me and b.blocked_id = p_other_user) or (b.blocker_id = p_other_user and b.blocked_id = v_me)) then
+  if exists (select 1 from public.user_blocks b where (b.blocker_id = v_me and b.blocked_id = p_other_user) or (b.blocker_id = p_other_user and b.blocked_id = v_me)) then
     raise exception 'This conversation is unavailable';
   end if;
   select mine.conversation_id into v_conversation
@@ -184,7 +193,7 @@ as $$
   where auth.uid() is not null
     and lower(p.username) = lower(btrim(p_username))
     and p.id <> auth.uid()
-    and not exists (select 1 from public.blocks b where
+    and not exists (select 1 from public.user_blocks b where
       (b.blocker_id = auth.uid() and b.blocked_id = p.id)
       or (b.blocker_id = p.id and b.blocked_id = auth.uid()))
   limit 1;
