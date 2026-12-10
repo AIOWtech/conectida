@@ -1,0 +1,48 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type Props = { userId: string; displayName: string; bio: string; accountType: string };
+export default function ProfileEditor({ userId, displayName: initialName, bio: initialBio, accountType: initialType }: Props) {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState(initialName);
+  const [bio, setBio] = useState(initialBio);
+  const [accountType, setAccountType] = useState(initialType);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setMessage("");
+    try {
+      const supabase = createClient();
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user || auth.user.id !== userId) throw new Error("Your session expired. Sign in again.");
+      const cleanName = displayName.trim();
+      if (cleanName.length < 2 || cleanName.length > 60) throw new Error("Display name must be 2–60 characters.");
+      const { error } = await supabase.from("profiles").update({ display_name: cleanName, bio: bio.trim(), account_type: accountType }).eq("id", userId);
+      if (error) throw error;
+      setMessage("Profile updated.");
+      router.refresh();
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Profile could not be saved."); }
+    finally { setBusy(false); }
+  }
+  return <form onSubmit={save} style={{display:"grid",gap:14,maxWidth:680}}>
+    <label style={{display:"grid",gap:6,fontSize:13}}>Display name
+      <input value={displayName} onChange={e=>setDisplayName(e.target.value)} maxLength={60} required style={fieldStyle}/>
+    </label>
+    <label style={{display:"grid",gap:6,fontSize:13}}>About you
+      <textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={500} rows={4} placeholder="A short introduction (up to 500 characters)" style={{...fieldStyle,resize:"vertical"}}/>
+      <small style={{color:"#8b93a4"}}>{bio.length}/500 characters</small>
+    </label>
+    <label style={{display:"grid",gap:6,fontSize:13}}>Account type
+      <select value={accountType} onChange={e=>setAccountType(e.target.value)} style={fieldStyle}>
+        <option value="personal">Personal</option><option value="creator">Creator</option><option value="organisation">Organisation</option>
+      </select>
+    </label>
+    <button disabled={busy} style={primaryButton}>{busy ? "Saving…" : "Save profile"}</button>
+    {message && <p role="status" style={{fontSize:12,color:message==="Profile updated."?"#36845e":"#b04b59"}}>{message}</p>}
+  </form>;
+}
+const fieldStyle: React.CSSProperties = {width:"100%",padding:"12px 13px",border:"1px solid #e2e6ef",borderRadius:9,background:"#fff",color:"#30384a",font:"inherit"};
+const primaryButton: React.CSSProperties = {justifySelf:"start",border:0,borderRadius:8,padding:"11px 17px",background:"#705bd9",color:"#fff",fontWeight:700,cursor:"pointer"};
