@@ -2,7 +2,7 @@
 
 **One world. Different fields. Connected people.**
 
-Conectida is a global social network concept bringing people, interests, communities, and ideas together across disciplines.
+Conectida is a global social network bringing people, interests, communities, and ideas together across disciplines.
 
 ## Product direction
 
@@ -14,12 +14,37 @@ Conectida is a global social network concept bringing people, interests, communi
 
 ## Technology foundation
 
-- Next.js App Router
+- Next.js App Router 15
 - React and TypeScript
 - Tailwind CSS
-- Vercel deployment
+- Supabase Auth, PostgreSQL, and Row Level Security
+- Vercel deployments
 
-## Getting started
+## Environment variables
+
+Configure these in Vercel for Production, Preview, and Development:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+Only the Supabase publishable key belongs in browser-accessible variables. Never add a Supabase secret or service-role key to a `NEXT_PUBLIC_*` variable.
+
+In the Supabase Dashboard, set the Auth **Site URL** to the production Conectida URL and add the production and Vercel preview callback URLs to the Auth redirect allow list:
+
+- `https://YOUR-PRODUCTION-DOMAIN/auth/callback`
+- `https://YOUR-PREVIEW-DOMAIN/auth/callback`
+
+## Current implementation
+
+- Email/password registration and sign-in.
+- Email confirmation callback and password recovery flow.
+- Cookie-based Supabase SSR sessions with Next.js middleware refresh.
+- Protected member workspace.
+- Profile onboarding with username, display name, account type, and interest selection.
+- Profile, field, and interest tables protected by Row Level Security.
+- Member profiles are private by default. Public discovery controls will be introduced only with appropriate privacy and safety safeguards.
+
+## Development
 
 Requirements: Node.js 20.9 or newer.
 
@@ -40,7 +65,7 @@ npm run build
 
 ## Project status
 
-The repository currently contains the initial web foundation and public-facing concept page. Authentication, database integration, social features, messaging, AI, and moderation are not implemented yet. They will be developed in separately tested stages.
+The initial landing page and identity/onboarding foundation are implemented. The social feed, communities, messaging, media, AI discovery, and moderation systems are future development stages and are not represented as live features yet.
 
 ## Ownership
 
