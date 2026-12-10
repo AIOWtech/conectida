@@ -10,10 +10,11 @@ export default async function MemberProfilePage({params}:{params:Promise<{userna
  const {data:profile}=await supabase.from("profiles").select("id,display_name,username,account_type,bio,avatar_url,headline,website_url,public_discoverable").eq("username",username.toLowerCase()).single();
  if(!profile)notFound();
  const isSelf=profile.id===currentUserId;
- const [{data:posts},{data:blocks},{data:relationship}]=await Promise.all([
+ const [{data:posts},{data:blocks},{data:relationship},{data:incomingRequest}]=await Promise.all([
   supabase.from("posts").select("id,body,created_at").eq("author_id",profile.id).order("created_at",{ascending:false}).limit(30),
   supabase.from("user_blocks").select("blocked_id").eq("blocker_id",currentUserId).eq("blocked_id",profile.id),
-  supabase.from("connection_requests").select("id").eq("status","accepted").or(`and(requester_id.eq.${currentUserId},recipient_id.eq.${profile.id}),and(requester_id.eq.${profile.id},recipient_id.eq.${currentUserId})`).limit(1)
+  supabase.from("connection_requests").select("id").eq("status","accepted").or(`and(requester_id.eq.${currentUserId},recipient_id.eq.${profile.id}),and(requester_id.eq.${profile.id},recipient_id.eq.${currentUserId})`).limit(1),
+  supabase.from("connection_requests").select("id").eq("requester_id",profile.id).eq("recipient_id",currentUserId).eq("status","pending").limit(1)
  ]);
  const connected=isSelf||!!relationship?.length;
  return <main style={shell}>
@@ -29,7 +30,7 @@ export default async function MemberProfilePage({params}:{params:Promise<{userna
     {!isSelf?<span style={discoveryTag}>{profile.public_discoverable?"Discoverable profile":"Conectida member"}</span>:null}
     {!isSelf?<MemberSafetyActions currentUserId={currentUserId} targetUserId={profile.id} initiallyBlocked={!!blocks?.length}/>:null}
     {!connected?<p style={muted}>This member’s posts are private. Send a connection request and wait for approval to see their updates.</p>:null}
-    {!isSelf&&!connected?<Link href={`/search?q=${encodeURIComponent(profile.username)}`} style={button}>Send connection request</Link>:null}
+    {!isSelf&&!connected&&incomingRequest?.length?<Link href="/connections" style={button}>Review connection request</Link>:!isSelf&&!connected&&profile.public_discoverable?<Link href={`/search?q=${encodeURIComponent(profile.username)}`} style={button}>Send connection request</Link>:null}
    </section>
    <section style={card}><h2 style={subheading}>Posts</h2>
     {!connected?<p style={muted}>Posts are shared only with approved connections.</p>:!posts?.length?<p style={muted}>No posts yet.</p>:posts.map(post=><article key={post.id} style={postCard}>
