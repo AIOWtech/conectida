@@ -162,3 +162,41 @@ returns uuid language sql security invoker set search_path = '' as $$
 $$;
 revoke all on function public.create_conectida_conversation(uuid) from public, anon;
 grant execute on function public.create_conectida_conversation(uuid) to authenticated;
+
+
+-- Exact-handle lookup returns only minimal profile fields and never bypasses block relationships.
+create or replace function private.find_conectida_member(p_username text)
+returns table(id uuid, username text, display_name text, account_type text, connection_status text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id, p.username, p.display_name, p.account_type,
+    case
+      when exists (select 1 from public.connection_requests cr where cr.status = 'accepted'
+        and ((cr.requester_id = auth.uid() and cr.recipient_id = p.id) or (cr.recipient_id = auth.uid() and cr.requester_id = p.id))) then 'connected'
+      when exists (select 1 from public.connection_requests cr where cr.status = 'pending' and cr.requester_id = auth.uid() and cr.recipient_id = p.id) then 'pending_sent'
+      when exists (select 1 from public.connection_requests cr where cr.status = 'pending' and cr.requester_id = p.id and cr.recipient_id = auth.uid()) then 'pending_received'
+      else 'not_connected'
+    end
+  from public.profiles p
+  where auth.uid() is not null
+    and lower(p.username) = lower(btrim(p_username))
+    and p.id <> auth.uid()
+    and not exists (select 1 from public.blocks b where
+      (b.blocker_id = auth.uid() and b.blocked_id = p.id)
+      or (b.blocker_id = p.id and b.blocked_id = auth.uid()))
+  limit 1;
+$$;
+revoke all on function private.find_conectida_member(text) from public, anon, authenticated;
+grant execute on function private.find_conectida_member(text) to authenticated;
+create or replace function public.find_conectida_member(p_username text)
+returns table(id uuid, username text, display_name text, account_type text, connection_status text)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$ select * from private.find_conectida_member(p_username); $$;
+revoke all on function public.find_conectida_member(text) from public, anon;
+grant execute on function public.find_conectida_member(text) to authenticated;
