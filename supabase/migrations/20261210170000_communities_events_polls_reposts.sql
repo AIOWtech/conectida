@@ -11,10 +11,6 @@ create table public.communities (
 create index communities_creator_idx on public.communities(created_by, created_at desc);
 alter table public.communities enable row level security;
 grant select, insert, update, delete on public.communities to authenticated;
-create policy "Community members can view their private communities" on public.communities
-for select to authenticated using (
-  created_by = (select auth.uid()) or private.is_community_member(id, (select auth.uid()))
-);
 create policy "Members can create communities" on public.communities
 for insert to authenticated with check (created_by = (select auth.uid()));
 create policy "Community owners can update their communities" on public.communities
@@ -54,6 +50,10 @@ as $function$
 $function$;
 revoke all on function private.is_community_manager(uuid,uuid) from public, anon;
 grant execute on function private.is_community_manager(uuid,uuid) to authenticated;
+create policy "Community members can view their private communities" on public.communities
+for select to authenticated using (
+  created_by = (select auth.uid()) or private.is_community_member(id, (select auth.uid()))
+);
 create policy "Members can view their own membership and active peers" on public.community_members
 for select to authenticated using (
   user_id = (select auth.uid()) or private.is_community_member(community_id, (select auth.uid()))
@@ -235,3 +235,23 @@ returns uuid language sql security invoker set search_path = ''
 as $function$ select private.request_community_join(p_slug); $$;
 revoke all on function public.request_community_join(text) from public, anon;
 grant execute on function public.request_community_join(text) to authenticated;
+
+create or replace function private.list_community_join_requests(p_community_id uuid)
+returns table(user_id uuid, username text, display_name text, requested_at timestamptz)
+language sql stable security definer set search_path = ''
+as $function$
+  select cm.user_id, p.username, p.display_name, cm.joined_at
+  from public.community_members cm
+  join public.profiles p on p.id = cm.user_id
+  where cm.community_id = p_community_id and cm.status = 'pending'
+    and private.is_community_manager(p_community_id, auth.uid())
+  order by cm.joined_at asc;
+$function$;
+revoke all on function private.list_community_join_requests(uuid) from public, anon, authenticated;
+grant execute on function private.list_community_join_requests(uuid) to authenticated;
+create or replace function public.list_community_join_requests(p_community_id uuid)
+returns table(user_id uuid, username text, display_name text, requested_at timestamptz)
+language sql stable security invoker set search_path = ''
+as $function$ select * from private.list_community_join_requests(p_community_id); $function$;
+revoke all on function public.list_community_join_requests(uuid) from public, anon;
+grant execute on function public.list_community_join_requests(uuid) to authenticated;
