@@ -251,3 +251,36 @@ begin
     end loop;
   end if;
 end $$;
+
+
+create or replace function private.list_conectida_conversations()
+returns table(conversation_id uuid, partner_id uuid, partner_username text, partner_display_name text, last_message text, last_message_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select mine.conversation_id, other.user_id, p.username, p.display_name, latest.body, latest.created_at
+  from public.conversation_members mine
+  join public.conversation_members other on other.conversation_id = mine.conversation_id and other.user_id <> mine.user_id
+  join public.profiles p on p.id = other.user_id
+  left join lateral (
+    select m.body, m.created_at from public.messages m
+    where m.conversation_id = mine.conversation_id
+    order by m.created_at desc limit 1
+  ) latest on true
+  where mine.user_id = auth.uid()
+    and auth.uid() is not null
+    and not exists (select 1 from public.user_blocks b where
+      (b.blocker_id = mine.user_id and b.blocked_id = other.user_id)
+      or (b.blocker_id = other.user_id and b.blocked_id = mine.user_id))
+  order by coalesce(latest.created_at, now()) desc;
+$$;
+revoke all on function private.list_conectida_conversations() from public, anon, authenticated;
+grant execute on function private.list_conectida_conversations() to authenticated;
+create or replace function public.list_conectida_conversations()
+returns table(conversation_id uuid, partner_id uuid, partner_username text, partner_display_name text, last_message text, last_message_at timestamptz)
+language sql stable security invoker set search_path = ''
+as $$ select * from private.list_conectida_conversations(); $$;
+revoke all on function public.list_conectida_conversations() from public, anon;
+grant execute on function public.list_conectida_conversations() to authenticated;
