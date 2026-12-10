@@ -62,7 +62,7 @@ export default function HomePage() {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} title="Toggle theme">
             {theme === "dark" ? "☼" : "☾"}
           </button>
-          <a className="top-cta" href="#vision">Discover Conectida <span aria-hidden="true">↗</span></a>
+          <a className="auth-nav-link" href="/login">Log in</a><a className="top-cta" href="/signup">Join Conectida <span aria-hidden="true">↗</span></a>
         </div>
       </header>
 
@@ -172,7 +172,7 @@ export default function HomePage() {
             <div className="eyebrow"><span className="status-dot" /> The network is taking shape</div>
             <h2>Your world is bigger<br />than one <span>feed.</span></h2>
             <p>Conectida is being built for the curious, the ambitious, the makers, and everyone in between.</p>
-            <a className="button-light" href="#top">Back to the beginning <span aria-hidden="true">↑</span></a>
+            <a className="button-light" href="/signup">Create your account <span aria-hidden="true">↗</span></a>
           </div>
           <div className="closing-stamp"><BrandMark /><span>ONE WORLD<br />MANY CONNECTIONS</span></div>
         </div>
