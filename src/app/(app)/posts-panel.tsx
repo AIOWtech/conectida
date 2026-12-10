@@ -1,0 +1,133 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+export type PostRecord = {
+  id: string;
+  body: string;
+  created_at: string;
+};
+
+type PostsPanelProps = {
+  posts: PostRecord[];
+  currentUserId: string;
+  loadError?: string | null;
+};
+
+export default function PostsPanel({ posts, currentUserId, loadError }: PostsPanelProps) {
+  const router = useRouter();
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+
+  async function publish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    const cleanBody = body.trim();
+    if (!cleanBody || cleanBody.length > 3000) {
+      setMessage("Write a post between 1 and 3,000 characters.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const supabase = createClient();
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user || userData.user.id !== currentUserId) {
+        throw new Error("Your session has expired. Please sign in again.");
+      }
+      const { error } = await supabase.from("posts").insert({
+        author_id: currentUserId,
+        body: cleanBody,
+      });
+      if (error) throw error;
+      setBody("");
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Your post couldn't be published. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePost(postId: string) {
+    setMessage("");
+    setDeletingId(postId);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from("posts").delete().eq("id", postId).eq("author_id", currentUserId);
+      if (error) throw error;
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "This post couldn't be deleted.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
+  return (
+    <section className="social-panel" aria-label="Your posts">
+      <div className="social-panel-heading">
+        <div>
+          <div className="auth-kicker">YOUR SPACE</div>
+          <h2>Your timeline</h2>
+          <p>Share an update. Your posts are private and visible only to you for now.</p>
+        </div>
+        <span className="timeline-count">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
+      </div>
+
+      <form className="post-composer" onSubmit={publish}>
+        <label htmlFor="new-post">What would you like to share?</label>
+        <textarea
+          id="new-post"
+          value={body}
+          onChange={(event) => setBody(event.target.value.slice(0, 3000))}
+          placeholder="Write something worth sharing…"
+          rows={4}
+          maxLength={3000}
+          required
+        />
+        <div className="composer-footer">
+          <span>{body.length}/3000</span>
+          <button type="submit" disabled={busy || !body.trim()}>
+            {busy ? "Publishing…" : "Publish post"} <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </form>
+
+      {(message || loadError) && <p className="social-message" role="alert">{message || loadError}</p>}
+
+      <div className="post-list">
+        {posts.length === 0 ? (
+          <div className="post-empty">
+            <span aria-hidden="true">✳</span>
+            <h3>Your first post starts here.</h3>
+            <p>Your timeline will show your real posts here. Nothing is pre-filled or simulated.</p>
+          </div>
+        ) : posts.map((post) => (
+          <article className="post-card" key={post.id}>
+            <div className="post-card-top">
+              <div className="post-author">
+                <span className="post-avatar" aria-hidden="true">C</span>
+                <div><strong>You</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+              </div>
+              <button
+                type="button"
+                className="post-delete"
+                onClick={() => removePost(post.id)}
+                disabled={deletingId === post.id}
+                aria-label="Delete this post"
+              >
+                {deletingId === post.id ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+            <p className="post-body">{post.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
