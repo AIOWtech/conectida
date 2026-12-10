@@ -20,11 +20,14 @@ type PostsPanelProps = {
   posts: PostRecord[];
   currentUserId: string;
   loadError?: string | null;
+  initialDraft?: string;
 };
 
-export default function PostsPanel({ posts, currentUserId, loadError }: PostsPanelProps) {
+export default function PostsPanel({ posts, currentUserId, loadError, initialDraft = "" }: PostsPanelProps) {
   const router = useRouter();
-  const [body, setBody] = useState("");
+  const [body, setBody] = useState(initialDraft);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -45,18 +48,32 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
       if (userError || !userData.user || userData.user.id !== currentUserId) {
         throw new Error("Your session has expired. Please sign in again.");
       }
-      const { error } = await supabase.from("posts").insert({
-        author_id: currentUserId,
-        body: cleanBody,
-      });
+      const { error } = editingPostId
+        ? await supabase.from("posts").update({ body: cleanBody }).eq("id", editingPostId).eq("author_id", currentUserId)
+        : await supabase.from("posts").insert({ author_id: currentUserId, body: cleanBody });
       if (error) throw error;
       setBody("");
+      setEditingPostId(null);
+      await supabase.from("post_drafts").delete().eq("user_id", currentUserId);
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Your post couldn't be published. Please try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveDraft() {
+    setDraftBusy(true); setMessage("");
+    try {
+      const supabase=createClient();
+      const {data:auth}=await supabase.auth.getUser();
+      if(!auth.user || auth.user.id!==currentUserId) throw new Error("Your session has expired.");
+      const {error}=await supabase.from("post_drafts").upsert({user_id:currentUserId,body:body.trim()},{onConflict:"user_id"});
+      if(error) throw error;
+      setMessage("Draft saved privately.");
+    } catch(error) { setMessage(error instanceof Error?error.message:"Draft could not be saved."); }
+    finally { setDraftBusy(false); }
   }
 
   async function removePost(postId: string) {
