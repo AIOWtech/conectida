@@ -233,3 +233,21 @@ language sql stable security invoker set search_path = ''
 as $$ select * from private.get_conectida_conversation_partner(p_conversation_id); $$;
 revoke all on function public.get_conectida_conversation_partner(uuid) from public, anon;
 grant execute on function public.get_conectida_conversation_partner(uuid) to authenticated;
+
+
+-- Enable change streams for tables used by the live inbox, conversation threads and post interactions.
+do $$
+declare
+  v_table text;
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    foreach v_table in array array['messages','notifications','post_comments','post_reactions'] loop
+      if not exists (
+        select 1 from pg_publication_tables
+        where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = v_table
+      ) then
+        execute format('alter publication supabase_realtime add table public.%I', v_table);
+      end if;
+    end loop;
+  end if;
+end $$;
