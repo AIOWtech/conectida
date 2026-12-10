@@ -63,3 +63,33 @@
 .member-next p{color:var(--muted);font-size:12px;line-height:1.8}
 .member-next a{display:inline-flex;gap:10px;color:var(--accent);font-size:11px;font-weight:700;margin-top:10px}
 @media(max-width:650px){.auth-shell,.onboarding-shell,.member-shell{padding-left:18px;padding-right:18px}.auth-content{margin:35px auto}.auth-card{padding:25px 21px}.onboarding-content{margin-top:38px}.onboarding-panel{padding:18px}.onboarding-form-grid,.account-type-grid,.interest-field-grid{grid-template-columns:1fr}.account-type-grid{gap:8px}.member-welcome{margin:65px auto}}
+
+.social-panel{margin:0 0 22px}
+.social-panel-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}
+.social-panel-heading h2{font:800 25px Manrope,sans-serif;letter-spacing:-1px;margin:9px 0 6px}
+.social-panel-heading p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+.timeline-count{font-size:10px;color:var(--subtle);white-space:nowrap;padding-bottom:4px}
+.post-composer,.post-card,.post-empty{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:19px;margin-bottom:12px}
+.post-composer label{display:block;font-size:11px;font-weight:700;margin-bottom:10px}
+.post-composer textarea{width:100%;resize:vertical;min-height:108px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);padding:13px;font:13px/1.7 "DM Sans",sans-serif;outline:none}
+.post-composer textarea:focus{border-color:var(--accent)}
+.composer-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:11px}
+.composer-footer>span{font-size:10px;color:var(--subtle)}
+.composer-footer button{border:0;border-radius:8px;padding:11px 14px;background:#b5a8ff;color:#171426;font-size:11px;font-weight:800;cursor:pointer}
+.composer-footer button:disabled{opacity:.5;cursor:not-allowed}
+.composer-footer button span{margin-left:10px}
+.post-list{margin-top:17px}
+.post-card-top,.post-author{display:flex;align-items:center;justify-content:space-between}
+.post-author{justify-content:flex-start;gap:10px}
+.post-avatar{width:35px;height:35px;border-radius:12px;background:rgba(169,154,255,.16);color:var(--accent);display:grid;place-items:center;font:800 14px Manrope,sans-serif}
+.post-author strong{display:block;font-size:11px}
+.post-author time{display:block;color:var(--subtle);font-size:9px;margin-top:3px}
+.post-delete{border:0;background:transparent;color:var(--subtle);font-size:10px;cursor:pointer}
+.post-delete:hover{color:#df8585}.post-delete:disabled{opacity:.5}
+.post-body{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font-size:13px;line-height:1.8;margin:17px 0 3px}
+.post-empty{text-align:center;padding:35px 20px}
+.post-empty>span{font-size:24px;color:var(--accent)}
+.post-empty h3{font:700 15px Manrope,sans-serif;margin:12px 0 7px}
+.post-empty p{max-width:360px;margin:0 auto;color:var(--muted);font-size:11px;line-height:1.7}
+.social-message{padding:10px 12px;background:rgba(220,90,90,.1);color:#df8585;border-radius:8px;font-size:11px;line-height:1.6}
+@media(max-width:650px){.social-panel-heading h2{font-size:22px}.post-composer,.post-card,.post-empty{padding:15px}.member-welcome{margin:45px auto}}
