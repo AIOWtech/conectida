@@ -43,7 +43,7 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
       return;
     }
 
-    const pollOptions = pollOptionsInput.split("\\n").map((option) => option.trim()).filter(Boolean);
+    const pollOptions = pollOptionsInput.split("\n").map((option) => option.trim()).filter(Boolean);
     if (pollQuestion.trim() && (pollOptions.length < 2 || pollOptions.length > 4)) {
       setMessage("A poll needs 2 to 4 non-empty options.");
       return;
