@@ -86,7 +86,6 @@ export default async function HomePage() {
           <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
-          <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
           <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
           {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
 
