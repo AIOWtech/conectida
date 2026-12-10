@@ -3,6 +3,8 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import MemberSafetyActions from "./member-safety-actions";
 
 export type PostRecord = {
   id: string;
@@ -116,7 +118,7 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
               <div className="post-author">
                 <span className="post-avatar" aria-hidden="true">{post.author_name.slice(0, 1).toUpperCase()}</span>
                 <div>
-                  <strong>{post.author_name}</strong>
+                  {post.author_username && post.author_id !== currentUserId ? <Link href={`/u/${post.author_username}`} style={{color:"inherit",textDecoration:"none",fontWeight:700}}>{post.author_name}</Link> : <strong>{post.author_name}</strong>}
                   <time dateTime={post.created_at}>
                     {post.author_username ? `@${post.author_username} · ` : ""}{new Date(post.created_at).toLocaleString()}
                   </time>
@@ -135,6 +137,7 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
               )}
             </div>
             <p className="post-body">{post.body}</p>
+            {post.author_id !== currentUserId && <MemberSafetyActions currentUserId={currentUserId} targetUserId={post.author_id} targetPostId={post.id} />}
           </article>
         ))}
       </div>
