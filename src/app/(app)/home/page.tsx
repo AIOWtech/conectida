@@ -41,6 +41,7 @@ export default async function HomePage() {
     supabase.from("posts").select("id,author_id,body,created_at")
       .in("author_id", authorIds).order("created_at", { ascending: false }).limit(50),
     supabase.from("profiles").select("id,display_name,username").in("id", authorIds),
+    supabase.from("post_drafts").select("body").eq("user_id", userId).maybeSingle(),
   ]);
 
   const authorById = new Map((authorProfiles ?? []).map((author) => [author.id, author]));
