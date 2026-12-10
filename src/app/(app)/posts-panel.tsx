@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import MemberSafetyActions from "./member-safety-actions";
+import PostInteractions from "./post-interactions";
 
 export type PostRecord = {
   id: string;
@@ -137,6 +138,7 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
               )}
             </div>
             <p className="post-body">{post.body}</p>
+            <PostInteractions postId={post.id} currentUserId={currentUserId} />
             {post.author_id !== currentUserId && <MemberSafetyActions currentUserId={currentUserId} targetUserId={post.author_id} targetPostId={post.id} />}
           </article>
         ))}
