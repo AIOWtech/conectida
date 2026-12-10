@@ -91,7 +91,8 @@ create table public.community_discussions (
 );
 create index community_discussions_feed_idx on public.community_discussions(community_id, created_at desc);
 alter table public.community_discussions enable row level security;
-grant select, insert, update, delete on public.community_discussions to authenticated;
+grant select, insert, delete on public.community_discussions to authenticated;
+grant update (body) on public.community_discussions to authenticated;
 create policy "Active community members can read discussions" on public.community_discussions
 for select to authenticated using (private.is_community_member(community_id, (select auth.uid())));
 create policy "Active community members can start discussions" on public.community_discussions
@@ -116,7 +117,8 @@ create table public.community_events (
 );
 create index community_events_upcoming_idx on public.community_events(community_id, starts_at);
 alter table public.community_events enable row level security;
-grant select, insert, update, delete on public.community_events to authenticated;
+grant select, insert, delete on public.community_events to authenticated;
+grant update (title,description,starts_at,ends_at,location_label) on public.community_events to authenticated;
 create policy "Active community members can view events" on public.community_events
 for select to authenticated using (private.is_community_member(community_id, (select auth.uid())));
 create policy "Active community members can create events" on public.community_events
@@ -135,7 +137,8 @@ create table public.community_event_rsvps (
   primary key (event_id,user_id)
 );
 alter table public.community_event_rsvps enable row level security;
-grant select, insert, update, delete on public.community_event_rsvps to authenticated;
+grant select, insert, delete on public.community_event_rsvps to authenticated;
+grant update (response) on public.community_event_rsvps to authenticated;
 create policy "Community members can see event responses" on public.community_event_rsvps
 for select to authenticated using (exists (
   select 1 from public.community_events e
