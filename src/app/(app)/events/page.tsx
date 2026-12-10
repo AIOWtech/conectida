@@ -24,7 +24,7 @@ export default async function EventsPage(){
  const names=new Map(communities.map(c=>[c.id,c.name]));
  const rsvps=new Map(((ownRsvps??[]) as Rsvp[]).map(r=>[r.event_id,r.response]));
  return <main style={shell}><header style={topbar}><Link href="/home" style={brand}>conectida.</Link><Link href="/communities" style={nav}>Communities</Link></header><section style={content}>
-  <small style={eyebrow}>WHAT'S HAPPENING</small><h1 style={heading}>Community events</h1><p style={muted}>Create meetups and online sessions inside communities you belong to. Event details are visible only to active community members.</p>
+  <small style={eyebrow}>WHAT IS HAPPENING</small><h1 style={heading}>Community events</h1><p style={muted}>Create meetups and online sessions inside communities you belong to. Event details are visible only to active community members.</p>
   <EventActions currentUserId={userId} communities={communities}/>
   <section style={card}><h2 style={subheading}>Upcoming events</h2>{eventError?<p style={muted}>Events could not be loaded: {eventError}</p>:null}
    {!events.length?<p style={muted}>No upcoming events in your communities yet.</p>:null}
