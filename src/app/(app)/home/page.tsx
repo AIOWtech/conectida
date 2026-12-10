@@ -63,7 +63,7 @@ export default async function HomePage() {
           <div className="rail-link rail-link-muted"><span>♧</span> Notifications <UnderProduction compact /></div>
 
           <div className="rail-divider" />
-          <div className="rail-section-label">YOUR SPACES</div>
+          <div className="rail-section-label">FIELDS <UnderProduction compact /></div>
           <div className="rail-space"><span className="space-icon space-violet">⌘</span><span>Technology</span></div>
           <div className="rail-space"><span className="space-icon space-blue">✳</span><span>Science</span></div>
           <div className="rail-space"><span className="space-icon space-orange">✺</span><span>Creative arts</span></div>
@@ -80,7 +80,7 @@ export default async function HomePage() {
         <section className="social-main-column">
           <div className="feed-heading">
             <div>
-              <div className="feed-eyebrow">THURSDAY · YOUR CONECTIDA</div>
+              <div className="feed-eyebrow">YOUR CONECTIDA SPACE</div>
               <h1>Your home</h1>
               <p>A space for your ideas, interests and connections.</p>
             </div>
@@ -143,7 +143,7 @@ export default async function HomePage() {
       <nav className="mobile-social-nav" aria-label="Mobile navigation">
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
         <span><span>◎</span>Explore <UnderProduction compact /></span>
-        <span><span>✚</span>Create</span>
+        <span><span>✚</span>Create <UnderProduction compact /></span>
         <span><span>♧</span>Alerts <UnderProduction compact /></span>
         <span><span>◉</span>Profile <UnderProduction compact /></span>
       </nav>
