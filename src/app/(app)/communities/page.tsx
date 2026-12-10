@@ -2,9 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import CommunityActions from "./community-actions";
+import CommunityWorkspace from "./community-workspace";
 
 type Community = { id:string; name:string; slug:string; description:string; created_at:string };
 type Membership = { community_id:string; role:string; status:string };
+type Discussion = { id:string; community_id:string; author_id:string; body:string; created_at:string };
+type Request = { user_id:string; username:string|null; display_name:string|null; requested_at:string };
 
 export default async function CommunitiesPage(){
  const supabase=await createClient();
@@ -16,12 +19,23 @@ export default async function CommunitiesPage(){
   supabase.from("community_members").select("community_id,role,status").eq("user_id",userId)
  ]);
  const membershipByCommunity=new Map((memberships??[]).map((m:Membership)=>[m.community_id,m]));
+ const communityRows=(communities??[]) as Community[];
+ const [{data:discussionRows},{data:requestGroups}] = await Promise.all([
+  supabase.from("community_discussions").select("id,community_id,author_id,body,created_at").order("created_at",{ascending:false}).limit(100),
+  Promise.all(communityRows.map(async community=>{
+   const {data}=await supabase.rpc("list_community_join_requests",{p_community_id:community.id});
+   return (data??[]).map((r:Request)=>({...r,community_id:community.id,community_name:community.name}));
+  })).then(groups=>({data:groups.flat()}))
+ ]);
+ const workspaceCommunities=communityRows.map(c=>({...c,role:membershipByCommunity.get(c.id)?.role??"member",status:membershipByCommunity.get(c.id)?.status??"pending"}));
+
  return <main style={shell}>
   <header style={topbar}><Link href="/home" style={brand}>conectida.</Link><nav><Link href="/events" style={nav}>Events</Link><Link href="/home" style={nav}>Home</Link></nav></header>
   <section style={content}>
    <small style={eyebrow}>YOUR INTERESTS, TOGETHER</small><h1 style={heading}>Communities</h1>
    <p style={muted}>Create private spaces around shared interests. Members join by invitation slug and the community owner approves every request. Communities are not listed publicly.</p>
    <CommunityActions currentUserId={userId}/>
+   <CommunityWorkspace currentUserId={userId} communities={workspaceCommunities} discussions={(discussionRows??[]) as Discussion[]} requests={(requestGroups??[]) as any[]}/>
    <section style={card}><h2 style={subheading}>Your communities</h2>
     {error?<p role="alert" style={muted}>Communities could not be loaded: {error.message}</p>:null}
     {!communities?.length?<p style={muted}>No communities are available to your account yet. Create one or enter a shared invite slug.</p>:null}
