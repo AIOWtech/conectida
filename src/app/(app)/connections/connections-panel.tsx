@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 import type { ConnectionPerson, ConnectionRow } from "./types";
 
 type Props = {
@@ -117,7 +118,7 @@ export default function ConnectionsPanel({ currentUserId, incoming, outgoing, ac
             return (
               <article className="connection-person-row" key={request.id}>
                 <span className="connection-avatar">{personName(person).slice(0, 1).toUpperCase()}</span>
-                <div className="connection-person-copy"><strong>{personName(person)}</strong><small>@{person?.username ?? "member"} · Wants to connect</small></div>
+                <div className="connection-person-copy"><strong>{person?.username ? <Link href={`/u/${person.username}`} style={{color:"inherit",textDecoration:"none"}}>{personName(person)}</Link> : personName(person)}</strong><small>@{person?.username ?? "member"} · Wants to connect</small></div>
                 <div className="connection-actions">
                   <button type="button" onClick={() => respond(request.id, "accept")} disabled={activeId === request.id}>{activeId === request.id ? "…" : "Accept"}</button>
                   <button type="button" className="connection-decline" onClick={() => respond(request.id, "decline")} disabled={activeId === request.id}>Decline</button>
@@ -153,7 +154,7 @@ export default function ConnectionsPanel({ currentUserId, incoming, outgoing, ac
               return (
                 <article className="accepted-person-card" key={request.id}>
                   <span className="connection-avatar">{personName(person).slice(0, 1).toUpperCase()}</span>
-                  <strong>{personName(person)}</strong>
+                  <strong>{person?.username ? <Link href={`/u/${person.username}`} style={{color:"inherit",textDecoration:"none"}}>{personName(person)}</Link> : personName(person)}</strong>
                   <small>@{person?.username ?? "member"}</small>
                   <span className="connected-label">Connected</span>
                 </article>
