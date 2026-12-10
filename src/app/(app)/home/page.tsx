@@ -76,7 +76,7 @@ export default async function HomePage() {
           <div className="rail-section-label">YOUR NETWORK</div>
           <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
           <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
-          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
+          <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
@@ -92,7 +92,7 @@ export default async function HomePage() {
 
           <div className="rail-account">
             <span className="account-avatar">{initials}</span>
-            <span className="rail-account-copy"><strong>{displayName}</strong><small>@{profile.username}</small></span>
+            <Link href="/profile" className="rail-account-copy" style={{textDecoration:"none"}}><strong>{displayName}</strong><small>@{profile.username}</small></Link>
             <span className="account-menu">···</span>
           </div>
         </aside>
@@ -148,7 +148,7 @@ export default async function HomePage() {
 
           <section className="right-card account-card">
             <div className="right-card-heading"><h3>Your account</h3><span className="account-type-pill">{profile.account_type}</span></div>
-            <div className="account-card-user"><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></div>
+            <Link href="/profile" className="account-card-user" style={{textDecoration:"none"}}><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></Link>
             <div className="account-private-note">Your profile and posts are private by default. Only connections you approve can view your posts.</div>
           </section>
 
@@ -164,7 +164,7 @@ export default async function HomePage() {
         <Link href="/connections"><span>♧</span>Connections</Link>
         <span><span>✚</span>Create <UnderProduction compact /></span>
         <span><span>♧</span>Alerts <UnderProduction compact /></span>
-        <span><span>◉</span>Profile <UnderProduction compact /></span>
+        <Link href="/profile"><span>◉</span>Profile</Link>
       </nav>
     </main>
   );
