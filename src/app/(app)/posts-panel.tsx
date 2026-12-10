@@ -26,6 +26,8 @@ type PostsPanelProps = {
 export default function PostsPanel({ posts, currentUserId, loadError, initialDraft = "" }: PostsPanelProps) {
   const router = useRouter();
   const [body, setBody] = useState(initialDraft);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptionsInput, setPollOptionsInput] = useState("");
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [draftBusy, setDraftBusy] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,16 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
       return;
     }
 
+    const pollOptions = pollOptionsInput.split("\\n").map((option) => option.trim()).filter(Boolean);
+    if (pollQuestion.trim() && (pollOptions.length < 2 || pollOptions.length > 4)) {
+      setMessage("A poll needs 2 to 4 non-empty options.");
+      return;
+    }
+    if (editingPostId && pollQuestion.trim()) {
+      setMessage("Finish editing this post before adding a poll.");
+      return;
+    }
+
     setBusy(true);
     try {
       const supabase = createClient();
@@ -48,11 +60,24 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
       if (userError || !userData.user || userData.user.id !== currentUserId) {
         throw new Error("Your session has expired. Please sign in again.");
       }
-      const { error } = editingPostId
-        ? await supabase.from("posts").update({ body: cleanBody }).eq("id", editingPostId).eq("author_id", currentUserId)
-        : await supabase.from("posts").insert({ author_id: currentUserId, body: cleanBody });
-      if (error) throw error;
+      let createdPostId = editingPostId;
+      if (editingPostId) {
+        const { error } = await supabase.from("posts").update({ body: cleanBody }).eq("id", editingPostId).eq("author_id", currentUserId);
+        if (error) throw error;
+      } else {
+        const { data: createdPost, error } = await supabase.from("posts").insert({ author_id: currentUserId, body: cleanBody }).select("id").single();
+        if (error) throw error;
+        createdPostId = createdPost.id;
+        if (pollQuestion.trim()) {
+          const { data: poll, error: pollError } = await supabase.from("post_polls").insert({ post_id: createdPostId, question: pollQuestion.trim() }).select("id").single();
+          if (pollError) { await supabase.from("posts").delete().eq("id", createdPostId); throw pollError; }
+          const { error: optionsError } = await supabase.from("post_poll_options").insert(pollOptions.map((label) => ({ poll_id: poll.id, label })));
+          if (optionsError) { await supabase.from("posts").delete().eq("id", createdPostId); throw optionsError; }
+        }
+      }
       setBody("");
+      setPollQuestion("");
+      setPollOptionsInput("");
       setEditingPostId(null);
       await supabase.from("post_drafts").delete().eq("user_id", currentUserId);
       router.refresh();
@@ -113,6 +138,12 @@ export default function PostsPanel({ posts, currentUserId, loadError, initialDra
           maxLength={3000}
           required
         />
+        {!editingPostId ? <details className="poll-composer">
+          <summary>Add a poll</summary>
+          <input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value.slice(0, 180))} maxLength={180} placeholder="Ask a question (optional)" aria-label="Poll question" />
+          <textarea value={pollOptionsInput} onChange={(event) => setPollOptionsInput(event.target.value.slice(0, 500))} rows={3} placeholder={"Option 1\\nOption 2\\nOption 3 (optional)\\nOption 4 (optional)"} aria-label="Poll options, one per line" />
+          <small>Enter 2–4 options, one per line. Members who can see your post can vote once.</small>
+        </details> : null}
         <div className="composer-footer">
           <span>{body.length}/3000</span>
           <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
