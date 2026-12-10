@@ -62,7 +62,7 @@ export default async function HomePage() {
         </Link>
         <div className="social-search-wrap">
           <span aria-hidden="true">⌕</span>
-          <Link href="/search" className="social-search-link">Discover people, communities and ideas</Link>
+          <Link href="/search" className="social-search-link">Discover members</Link>
         </div>
         <div className="social-top-actions">
           <span className="top-production-note">Some features are still being built</span>
