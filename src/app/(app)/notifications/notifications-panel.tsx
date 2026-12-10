@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 type Notification = {id:string;kind:string;title:string;body:string;href:string;read_at:string|null;created_at:string};
-export default function NotificationsPanel({items}:{items:Notification[]}) {
+export default function NotificationsPanel({items,userId}:{items:Notification[];userId:string}) {
  const [rows,setRows]=useState(items); const [busy,setBusy]=useState<string|null>(null); const router=useRouter();
+ useEffect(()=>{const supabase=createClient();const channel=supabase.channel("conectida-notifications-"+userId).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+userId},payload=>{const incoming=payload.new as Notification;setRows(current=>current.some(row=>row.id===incoming.id)?current:[incoming,...current]);}).subscribe();return()=>{void supabase.removeChannel(channel);};},[userId]);
  async function markRead(id:string) {
   setBusy(id);
   const supabase=createClient();
