@@ -8,7 +8,7 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
  const [{data:conversation},{data:partner},{data:messages,error}]=await Promise.all([
   supabase.from("conversations").select("id").eq("id",id).maybeSingle(),
   supabase.rpc("get_conectida_conversation_partner",{p_conversation_id:id}),
-  supabase.from("messages").select("id,sender_id,body,created_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(100)
+  supabase.from("messages").select("id,sender_id,body,created_at,read_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(100)
  ]);
  if(!conversation||!partner?.length)notFound();
  return <main style={shell}><header style={topbar}><Link href="/home" style={brand}>conectida.</Link><Link href="/messages" style={nav}>All messages</Link></header><section style={content}><Link href="/messages" style={nav}>← Back to messages</Link><small style={eyebrow}>PRIVATE CONVERSATION</small><h1 style={heading}>{partner[0].display_name||`@${partner[0].username}`}</h1><p style={muted}>Messages are limited to accepted connections. Blocking either member disables further sending.</p>{error?<p role="alert" style={muted}>Messages could not be loaded: {error.message}</p>:null}<MessageThread conversationId={id} currentUserId={userId} initialMessages={messages??[]}/></section></main>;
