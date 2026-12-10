@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import SearchMemberAction from "./search-member-action";
 
 type Result={id:string;username:string;display_name:string;account_type:string;connection_status:string};
 export default async function SearchPage({searchParams}:{searchParams:Promise<{username?:string}>}) {
   const supabase=await createClient();
   const {data:claims}=await supabase.auth.getClaims();
   if(!claims?.claims)redirect("/login");
+  const currentUserId=claims.claims.sub as string;
   const {username=""}=await searchParams;
   const query=username.trim().replace(/^@/,"").toLowerCase();
   let result:Result|null=null;
@@ -27,7 +29,7 @@ export default async function SearchPage({searchParams}:{searchParams:Promise<{u
       <form style={form} action="/search" method="get"><input name="username" defaultValue={query} placeholder="Enter exact username" maxLength={24} style={input}/><button style={button}>Search</button></form>
       {error?<p role="alert" style={muted}>{error}</p>:null}
       {query&&!error&&!result?<section style={card}><strong>No eligible member found.</strong><p style={muted}>Check the exact username. Members who have blocked you or whom you have blocked are not shown.</p></section>:null}
-      {result?<section style={card}><div style={avatar}>{(result.display_name||result.username).slice(0,1).toUpperCase()}</div><strong>{result.display_name}</strong><small style={muted}>@{result.username} · {result.account_type}</small><p style={muted}>{result.connection_status==="connected"?"You are connected.":result.connection_status==="pending_sent"?"Your request is pending.":result.connection_status==="pending_received"?"This member has requested to connect with you.":"This person is not yet in your network."}</p><Link href={`/u/${result.username}`} style={buttonLink}>View profile</Link></section>:null}
+      {result?<section style={card}><div style={avatar}>{(result.display_name||result.username).slice(0,1).toUpperCase()}</div><strong>{result.display_name}</strong><small style={muted}>@{result.username} · {result.account_type}</small><p style={muted}>{result.connection_status==="connected"?"You are connected.":result.connection_status==="pending_sent"?"Your request is pending.":result.connection_status==="pending_received"?"This member has requested to connect with you.":"This person is not yet in your network."}</p>{result.connection_status==="connected"?<Link href={`/u/${result.username}`} style={buttonLink}>View profile</Link>:result.connection_status==="pending_sent"?<span style={muted}>Connection request pending</span>:result.connection_status==="pending_received"?<Link href="/connections" style={buttonLink}>Review request</Link>:<SearchMemberAction username={result.username} currentUserId={currentUserId}/>}</section>:null}
     </section>
   </main>;
 }
