@@ -200,3 +200,27 @@ set search_path = ''
 as $$ select * from private.find_conectida_member(p_username); $$;
 revoke all on function public.find_conectida_member(text) from public, anon;
 grant execute on function public.find_conectida_member(text) to authenticated;
+
+
+create or replace function private.get_conectida_conversation_partner(p_conversation_id uuid)
+returns table(id uuid, username text, display_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select p.id, p.username, p.display_name
+  from public.conversation_members mine
+  join public.conversation_members other on other.conversation_id = mine.conversation_id and other.user_id <> mine.user_id
+  join public.profiles p on p.id = other.user_id
+  where mine.conversation_id = p_conversation_id and mine.user_id = auth.uid()
+  limit 1;
+$$;
+revoke all on function private.get_conectida_conversation_partner(uuid) from public, anon, authenticated;
+grant execute on function private.get_conectida_conversation_partner(uuid) to authenticated;
+create or replace function public.get_conectida_conversation_partner(p_conversation_id uuid)
+returns table(id uuid, username text, display_name text)
+language sql stable security invoker set search_path = ''
+as $$ select * from private.get_conectida_conversation_partner(p_conversation_id); $$;
+revoke all on function public.get_conectida_conversation_partner(uuid) from public, anon;
+grant execute on function public.get_conectida_conversation_partner(uuid) to authenticated;
