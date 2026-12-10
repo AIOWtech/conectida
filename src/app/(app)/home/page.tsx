@@ -95,7 +95,7 @@ export default async function HomePage() {
 
           <div className="feed-notice">
             <span className="notice-icon">✦</span>
-            <div><strong>Conectida is taking shape.</strong><p>You're seeing real posts from your account. Shared feeds, discovery and social interactions are under production.</p></div>
+            <div><strong>Conectida is taking shape.</strong><p>You&apos;re seeing real posts from your account. Shared feeds, discovery and social interactions are under production.</p></div>
           </div>
 
           <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
