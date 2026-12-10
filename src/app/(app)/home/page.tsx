@@ -86,7 +86,8 @@ export default async function HomePage() {
           <Link href="/messages" className="rail-link"><span>✉</span> Messages</Link>
           <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
-          <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
+          <Link href="/communities" className="rail-link"><span>▤</span> Communities</Link>
+          <Link href="/events" className="rail-link"><span>◷</span> Events</Link>
           <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
           {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
 
@@ -139,7 +140,7 @@ export default async function HomePage() {
           </section>
 
           <section className="right-card">
-            <div className="right-card-heading"><h3>Explore communities</h3><UnderProduction compact /></div>
+            <div className="right-card-heading"><h3>Explore communities</h3><Link href="/communities" className="social-search-link">Open</Link></div>
             <p className="right-card-description">Find conversations around the things you care about.</p>
             <div className="coming-list">
               <div><span className="coming-icon coming-purple">⌘</span><span><strong>Technology</strong><small>Community space</small></span></div>
