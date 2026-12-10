@@ -27,6 +27,11 @@ export default async function HomePage() {
     .eq("status", "accepted")
     .or(`requester_id.eq.${userId},recipient_id.eq.${userId}`);
 
+  const [{ count: unreadCount }, { data: isModerator }] = await Promise.all([
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", userId).is("read_at", null),
+    supabase.rpc("is_conectida_moderator"),
+  ]);
+
   const connectionIds = (acceptedConnections ?? []).map((connection) =>
     connection.requester_id === userId ? connection.recipient_id : connection.requester_id
   );
@@ -80,7 +85,8 @@ export default async function HomePage() {
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
-          <div className="rail-link rail-link-muted"><span>♧</span> Notifications <UnderProduction compact /></div>
+          <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
+          {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
 
           <div className="rail-divider" />
           <div className="rail-section-label">FIELDS <UnderProduction compact /></div>
@@ -163,7 +169,7 @@ export default async function HomePage() {
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
         <Link href="/connections"><span>♧</span>Connections</Link>
         <span><span>✚</span>Create <UnderProduction compact /></span>
-        <span><span>♧</span>Alerts <UnderProduction compact /></span>
+        <Link href="/notifications"><span>♧</span>Alerts{unreadCount ? <small> · {unreadCount}</small> : null}</Link>
         <Link href="/profile"><span>◉</span>Profile</Link>
       </nav>
     </main>
