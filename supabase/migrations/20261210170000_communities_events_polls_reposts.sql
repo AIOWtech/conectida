@@ -50,9 +50,17 @@ as $function$
 $function$;
 revoke all on function private.is_community_manager(uuid,uuid) from public, anon;
 grant execute on function private.is_community_manager(uuid,uuid) to authenticated;
+create or replace function private.has_community_membership(p_community_id uuid, p_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $function$
+  select exists (select 1 from public.community_members cm
+    where cm.community_id = p_community_id and cm.user_id = p_user_id);
+$function$;
+revoke all on function private.has_community_membership(uuid,uuid) from public, anon;
+grant execute on function private.has_community_membership(uuid,uuid) to authenticated;
 create policy "Community members can view their private communities" on public.communities
 for select to authenticated using (
-  created_by = (select auth.uid()) or private.is_community_member(id, (select auth.uid()))
+  created_by = (select auth.uid()) or private.has_community_membership(id, (select auth.uid()))
 );
 create policy "Members can view their own membership and active peers" on public.community_members
 for select to authenticated using (
