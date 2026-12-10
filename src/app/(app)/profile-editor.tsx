@@ -4,12 +4,14 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-type Props = { userId: string; displayName: string; bio: string; accountType: string };
-export default function ProfileEditor({ userId, displayName: initialName, bio: initialBio, accountType: initialType }: Props) {
+type Props = { userId: string; displayName: string; bio: string; accountType: string; headline: string; websiteUrl: string };
+export default function ProfileEditor({ userId, displayName: initialName, bio: initialBio, accountType: initialType, headline: initialHeadline, websiteUrl: initialWebsite }: Props) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(initialName);
   const [bio, setBio] = useState(initialBio);
   const [accountType, setAccountType] = useState(initialType);
+  const [headline, setHeadline] = useState(initialHeadline);
+  const [websiteUrl, setWebsiteUrl] = useState(initialWebsite);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -20,7 +22,9 @@ export default function ProfileEditor({ userId, displayName: initialName, bio: i
       if (!auth.user || auth.user.id !== userId) throw new Error("Your session expired. Sign in again.");
       const cleanName = displayName.trim();
       if (cleanName.length < 2 || cleanName.length > 60) throw new Error("Display name must be 2–60 characters.");
-      const { error } = await supabase.from("profiles").update({ display_name: cleanName, bio: bio.trim(), account_type: accountType }).eq("id", userId);
+      const cleanWebsite = websiteUrl.trim();
+      if (cleanWebsite && (!cleanWebsite.startsWith("https://") || cleanWebsite.length > 250)) throw new Error("Website links must start with https:// and be under 250 characters.");
+      const { error } = await supabase.from("profiles").update({ display_name: cleanName, bio: bio.trim(), account_type: accountType, headline: headline.trim(), website_url: cleanWebsite }).eq("id", userId);
       if (error) throw error;
       setMessage("Profile updated.");
       router.refresh();
@@ -30,6 +34,12 @@ export default function ProfileEditor({ userId, displayName: initialName, bio: i
   return <form onSubmit={save} style={{display:"grid",gap:14,maxWidth:680}}>
     <label style={{display:"grid",gap:6,fontSize:13}}>Display name
       <input value={displayName} onChange={e=>setDisplayName(e.target.value)} maxLength={60} required style={fieldStyle}/>
+    </label>
+    <label style={{display:"grid",gap:6,fontSize:13}}>Professional headline
+      <input value={headline} onChange={e=>setHeadline(e.target.value.slice(0,120))} maxLength={120} placeholder="Your role, focus or organisation" style={fieldStyle}/>
+    </label>
+    <label style={{display:"grid",gap:6,fontSize:13}}>Website
+      <input type="url" value={websiteUrl} onChange={e=>setWebsiteUrl(e.target.value.slice(0,250))} maxLength={250} placeholder="https://example.com" style={fieldStyle}/>
     </label>
     <label style={{display:"grid",gap:6,fontSize:13}}>About you
       <textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={500} rows={4} placeholder="A short introduction (up to 500 characters)" style={{...fieldStyle,resize:"vertical"}}/>
