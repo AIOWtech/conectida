@@ -13,10 +13,7 @@ alter table public.communities enable row level security;
 grant select, insert, update, delete on public.communities to authenticated;
 create policy "Community members can view their private communities" on public.communities
 for select to authenticated using (
-  created_by = (select auth.uid()) or exists (
-    select 1 from public.community_members cm
-    where cm.community_id = id and cm.user_id = (select auth.uid()) and cm.status = 'active'
-  )
+  created_by = (select auth.uid()) or private.is_community_member(id, (select auth.uid()))
 );
 create policy "Members can create communities" on public.communities
 for insert to authenticated with check (created_by = (select auth.uid()));
@@ -36,30 +33,38 @@ create table public.community_members (
 );
 create index community_members_user_idx on public.community_members(user_id, status, joined_at desc);
 alter table public.community_members enable row level security;
-grant select, insert, update, delete on public.community_members to authenticated;
+grant select, insert, delete on public.community_members to authenticated;
+grant update (status) on public.community_members to authenticated;
+
+create or replace function private.is_community_member(p_community_id uuid, p_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (select 1 from public.community_members cm
+    where cm.community_id = p_community_id and cm.user_id = p_user_id and cm.status = 'active');
+$;
+revoke all on function private.is_community_member(uuid,uuid) from public, anon;
+grant execute on function private.is_community_member(uuid,uuid) to authenticated;
+
+create or replace function private.is_community_manager(p_community_id uuid, p_user_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (select 1 from public.community_members cm
+    where cm.community_id = p_community_id and cm.user_id = p_user_id
+      and cm.status = 'active' and cm.role in ('owner','moderator'));
+$;
+revoke all on function private.is_community_manager(uuid,uuid) from public, anon;
+grant execute on function private.is_community_manager(uuid,uuid) to authenticated;
 create policy "Members can view their own membership and active peers" on public.community_members
 for select to authenticated using (
-  user_id = (select auth.uid()) or exists (
-    select 1 from public.community_members mine
-    where mine.community_id = community_id and mine.user_id = (select auth.uid()) and mine.status = 'active'
-  )
+  user_id = (select auth.uid()) or private.is_community_member(community_id, (select auth.uid()))
 );
 create policy "Members can request to join a community" on public.community_members
 for insert to authenticated with check (
   user_id = (select auth.uid()) and role = 'member' and status = 'pending'
 );
 create policy "Community owners and moderators can review membership" on public.community_members
-for update to authenticated using (
-  exists (select 1 from public.community_members manager
-    where manager.community_id = community_members.community_id
-      and manager.user_id = (select auth.uid())
-      and manager.status = 'active' and manager.role in ('owner','moderator'))
-) with check (
-  exists (select 1 from public.community_members manager
-    where manager.community_id = community_members.community_id
-      and manager.user_id = (select auth.uid())
-      and manager.status = 'active' and manager.role in ('owner','moderator'))
-);
+for update to authenticated using (private.is_community_manager(community_id, (select auth.uid())))
+with check (private.is_community_manager(community_id, (select auth.uid())));
 create policy "Members can leave or cancel a join request" on public.community_members
 for delete to authenticated using (user_id = (select auth.uid()) and role <> 'owner');
 
@@ -88,15 +93,9 @@ create index community_discussions_feed_idx on public.community_discussions(comm
 alter table public.community_discussions enable row level security;
 grant select, insert, update, delete on public.community_discussions to authenticated;
 create policy "Active community members can read discussions" on public.community_discussions
-for select to authenticated using (exists (
-  select 1 from public.community_members cm where cm.community_id = community_id
-    and cm.user_id = (select auth.uid()) and cm.status = 'active'
-));
+for select to authenticated using (private.is_community_member(community_id, (select auth.uid())));
 create policy "Active community members can start discussions" on public.community_discussions
-for insert to authenticated with check (author_id = (select auth.uid()) and exists (
-  select 1 from public.community_members cm where cm.community_id = community_id
-    and cm.user_id = (select auth.uid()) and cm.status = 'active'
-));
+for insert to authenticated with check (author_id = (select auth.uid()) and private.is_community_member(community_id, (select auth.uid())));
 create policy "Authors can edit their discussions" on public.community_discussions
 for update to authenticated using (author_id = (select auth.uid()))
 with check (author_id = (select auth.uid()));
@@ -119,15 +118,9 @@ create index community_events_upcoming_idx on public.community_events(community_
 alter table public.community_events enable row level security;
 grant select, insert, update, delete on public.community_events to authenticated;
 create policy "Active community members can view events" on public.community_events
-for select to authenticated using (exists (
-  select 1 from public.community_members cm where cm.community_id = community_id
-    and cm.user_id = (select auth.uid()) and cm.status = 'active'
-));
+for select to authenticated using (private.is_community_member(community_id, (select auth.uid())));
 create policy "Active community members can create events" on public.community_events
-for insert to authenticated with check (created_by = (select auth.uid()) and exists (
-  select 1 from public.community_members cm where cm.community_id = community_id
-    and cm.user_id = (select auth.uid()) and cm.status = 'active'
-));
+for insert to authenticated with check (created_by = (select auth.uid()) and private.is_community_member(community_id, (select auth.uid())));
 create policy "Event creators can update their events" on public.community_events
 for update to authenticated using (created_by = (select auth.uid()))
 with check (created_by = (select auth.uid()));
@@ -145,13 +138,13 @@ alter table public.community_event_rsvps enable row level security;
 grant select, insert, update, delete on public.community_event_rsvps to authenticated;
 create policy "Community members can see event responses" on public.community_event_rsvps
 for select to authenticated using (exists (
-  select 1 from public.community_events e join public.community_members cm on cm.community_id = e.community_id
-  where e.id = event_id and cm.user_id = (select auth.uid()) and cm.status = 'active'
+  select 1 from public.community_events e
+  where e.id = event_id and private.is_community_member(e.community_id, (select auth.uid()))
 ));
 create policy "Members can RSVP to community events" on public.community_event_rsvps
 for insert to authenticated with check (user_id = (select auth.uid()) and exists (
-  select 1 from public.community_events e join public.community_members cm on cm.community_id = e.community_id
-  where e.id = event_id and cm.user_id = (select auth.uid()) and cm.status = 'active'
+  select 1 from public.community_events e
+  where e.id = event_id and private.is_community_member(e.community_id, (select auth.uid()))
 ));
 create policy "Members can change their own RSVP" on public.community_event_rsvps
 for update to authenticated using (user_id = (select auth.uid()))
