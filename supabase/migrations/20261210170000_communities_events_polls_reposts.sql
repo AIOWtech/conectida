@@ -1,3 +1,11 @@
+-- Richer personal, creator and organisation profile fields.
+alter table public.profiles add column headline text not null default '';
+alter table public.profiles add constraint profiles_headline_length check (char_length(headline) <= 120);
+alter table public.profiles add column website_url text not null default '';
+alter table public.profiles add constraint profiles_website_url_format check (
+  website_url = '' or (char_length(website_url) <= 250 and website_url ~ '^https://[^[:space:]]+$')
+);
+
 -- Conectida expansion: private communities, community discussions, events, polls and reposts.
 create table public.communities (
   id uuid primary key default gen_random_uuid(),
