@@ -35,7 +35,7 @@ export default async function HomePage() {
   const [{ data: postData, error: postsError }, { data: authorProfiles }] = await Promise.all([
     supabase.from("posts").select("id,author_id,body,created_at")
       .in("author_id", authorIds).order("created_at", { ascending: false }).limit(50),
-    supabase.from("profiles").select("id,display_name,username,avatar_url").in("id", authorIds),
+    supabase.from("profiles").select("id,display_name,username").in("id", authorIds),
   ]);
 
   const authorById = new Map((authorProfiles ?? []).map((author) => [author.id, author]));
@@ -47,6 +47,7 @@ export default async function HomePage() {
       author_username: author?.username ?? null,
     };
   });
+
   const displayName = profile.display_name || profile.username;
   const initials = displayName.slice(0, 1).toUpperCase();
 
@@ -74,7 +75,8 @@ export default async function HomePage() {
         <aside className="social-left-rail" aria-label="Main navigation">
           <div className="rail-section-label">YOUR NETWORK</div>
           <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
-          <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>\n          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
+          <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
+          <div className="rail-link rail-link-muted"><span>◉</span> My profile <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
           <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
@@ -106,14 +108,13 @@ export default async function HomePage() {
           </div>
 
           <div className="feed-tabs" aria-label="Feed views">
-            <span className="feed-tab feed-tab-active">Your posts</span>
-            <span className="feed-tab feed-tab-disabled">Following <UnderProduction compact /></span>
+            <span className="feed-tab feed-tab-active">Connections feed</span>
             <span className="feed-tab feed-tab-disabled">Discover <UnderProduction compact /></span>
           </div>
 
           <div className="feed-notice">
             <span className="notice-icon">✦</span>
-            <div><strong>Conectida is taking shape.</strong><p>Real posts from you and your accepted connections appear here. Pending requests never unlock private posts.</p></div>
+            <div><strong>Your network, with your permission.</strong><p>Real posts from you and accepted connections appear here. A pending request never unlocks private posts.</p></div>
           </div>
 
           <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
