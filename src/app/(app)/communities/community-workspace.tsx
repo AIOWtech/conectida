@@ -1,17 +1,19 @@
 "use client";
 import {FormEvent,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
+import {useRouter} from "next/navigation";
 type Community={id:string;name:string;slug:string;description:string;role:string;status:string};
 type Discussion={id:string;community_id:string;author_id:string;body:string;created_at:string};
 type Request={community_id:string;community_name:string;user_id:string;username:string|null;display_name:string|null};
 export default function CommunityWorkspace({currentUserId,communities,discussions,requests}:{currentUserId:string;communities:Community[];discussions:Discussion[];requests:Request[]}){
+ const router=useRouter();
  const [drafts,setDrafts]=useState<Record<string,string>>({});const [busy,setBusy]=useState<string|null>(null);const [message,setMessage]=useState("");
  async function post(event:FormEvent<HTMLFormElement>,communityId:string){event.preventDefault();const body=(drafts[communityId]??"").trim();if(!body)return;setBusy(communityId);setMessage("");
   try{const supabase=createClient();const {data:auth}=await supabase.auth.getUser();if(!auth.user||auth.user.id!==currentUserId)throw new Error("Your session expired.");
-   const {error}=await supabase.from("community_discussions").insert({community_id:communityId,author_id:currentUserId,body});if(error)throw error;setDrafts(s=>({...s,[communityId]:""}));setMessage("Discussion published.");
+   const {error}=await supabase.from("community_discussions").insert({community_id:communityId,author_id:currentUserId,body});if(error)throw error;setDrafts(s=>({...s,[communityId]:""}));setMessage("Discussion published.");router.refresh();
   }catch(e){setMessage(e instanceof Error?e.message:"Discussion could not be published.");}finally{setBusy(null);}
  }
- async function approve(request:Request){setBusy(request.user_id);setMessage("");try{const supabase=createClient();const {error}=await supabase.from("community_members").update({status:"active"}).eq("community_id",request.community_id).eq("user_id",request.user_id).eq("status","pending");if(error)throw error;setMessage("Member approved. Refresh the page to update the list.");}catch(e){setMessage(e instanceof Error?e.message:"Request could not be approved.");}finally{setBusy(null);}}
+ async function approve(request:Request){setBusy(request.user_id);setMessage("");try{const supabase=createClient();const {error}=await supabase.from("community_members").update({status:"active"}).eq("community_id",request.community_id).eq("user_id",request.user_id).eq("status","pending");if(error)throw error;setMessage("Member approved.");router.refresh();}catch(e){setMessage(e instanceof Error?e.message:"Request could not be approved.");}finally{setBusy(null);}}
  return <section style={wrap}>
   {communities.filter(c=>c.status==="active").map(c=><article key={c.id} style={card}>
    <div style={top}><strong>{c.name}</strong><small>Private community · Invite slug: {c.slug}</small></div>
