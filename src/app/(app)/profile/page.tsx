@@ -23,7 +23,7 @@ export default async function ProfilePage() {
         <p style={bio}>{profile.bio || "Add a short introduction to tell your connections about yourself."}</p>{profile.website_url?<a href={profile.website_url} target="_blank" rel="noreferrer" style={navLink}>{profile.website_url}</a>:null}
         <p style={muted}>{count??0} posts</p>
       </section>
-      <section style={card}><h2 style={subheading}>Edit profile</h2><ProfileEditor userId={userId} displayName={profile.display_name} bio={profile.bio??""} accountType={profile.account_type} headline={profile.headline??""} websiteUrl={profile.website_url??""} publicDiscoverable={profile.public_discoverable??false}/></section>
+      <section id="edit-profile" style={card}><h2 style={subheading}>Edit profile</h2><ProfileEditor userId={userId} displayName={profile.display_name} bio={profile.bio??""} accountType={profile.account_type} headline={profile.headline??""} websiteUrl={profile.website_url??""} publicDiscoverable={profile.public_discoverable??false}/></section>
     </section>
   </main>;
 }
