@@ -13,18 +13,22 @@ export default async function EventsPage(){
   supabase.from("community_event_rsvps").select("event_id,response").eq("user_id",userId)
  ]);
  const ids=(members??[]).map(m=>m.community_id);
- const [{data:communities},{data:events,error}] = await Promise.all([
-  ids.length?supabase.from("communities").select("id,name").in("id",ids):Promise.resolve({data:[]}),
-  ids.length?supabase.from("community_events").select("id,community_id,created_by,title,description,starts_at,ends_at,location_label").in("community_id",ids).gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(100):Promise.resolve({data:[],error:null})
- ]);
- const names=new Map(((communities??[]) as Community[]).map(c=>[c.id,c.name]));
+ let communities:Community[]=[];let events:Event[]=[];let eventError:string|null=null;
+ if(ids.length){
+  const [communityResult,eventResult]=await Promise.all([
+   supabase.from("communities").select("id,name").in("id",ids),
+   supabase.from("community_events").select("id,community_id,created_by,title,description,starts_at,ends_at,location_label").in("community_id",ids).gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(100)
+  ]);
+  communities=(communityResult.data??[]) as Community[];events=(eventResult.data??[]) as Event[];eventError=eventResult.error?.message??null;
+ }
+ const names=new Map(communities.map(c=>[c.id,c.name]));
  const rsvps=new Map(((ownRsvps??[]) as Rsvp[]).map(r=>[r.event_id,r.response]));
  return <main style={shell}><header style={topbar}><Link href="/home" style={brand}>conectida.</Link><Link href="/communities" style={nav}>Communities</Link></header><section style={content}>
   <small style={eyebrow}>WHAT'S HAPPENING</small><h1 style={heading}>Community events</h1><p style={muted}>Create meetups and online sessions inside communities you belong to. Event details are visible only to active community members.</p>
-  <EventActions currentUserId={userId} communities={(communities??[]) as Community[]}/>
-  <section style={card}><h2 style={subheading}>Upcoming events</h2>{error?<p style={muted}>Events could not be loaded: {error.message}</p>:null}
-   {!events?.length?<p style={muted}>No upcoming events in your communities yet.</p>:null}
-   {(events as Event[]|null)?.map(e=><article key={e.id} style={eventCard}><div style={eventTop}><strong>{e.title}</strong><span>{names.get(e.community_id)||"Community"}</span></div><p style={muted}>{e.description}</p><small>{new Date(e.starts_at).toLocaleString()}{e.location_label ? " · "+e.location_label : ""}</small><EventActions eventId={e.id} currentUserId={userId} initialResponse={rsvps.get(e.id)??null}/></article>)}
+  <EventActions currentUserId={userId} communities={communities}/>
+  <section style={card}><h2 style={subheading}>Upcoming events</h2>{eventError?<p style={muted}>Events could not be loaded: {eventError}</p>:null}
+   {!events.length?<p style={muted}>No upcoming events in your communities yet.</p>:null}
+   {events.map(e=><article key={e.id} style={eventCard}><div style={eventTop}><strong>{e.title}</strong><span>{names.get(e.community_id)||"Community"}</span></div><p style={muted}>{e.description}</p><small>{new Date(e.starts_at).toLocaleString()}{e.location_label ? " · "+e.location_label : ""}</small><EventActions eventId={e.id} currentUserId={userId} initialResponse={rsvps.get(e.id)??null}/></article>)}
   </section>
  </section></main>;
 }
