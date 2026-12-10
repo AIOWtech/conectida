@@ -1,15 +1,17 @@
 "use client";
 import {FormEvent,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
+import {useRouter} from "next/navigation";
 type Community={id:string;name:string};
 type Props={currentUserId:string;communities?:Community[];eventId?:string;initialResponse?:string|null};
 export default function EventActions({currentUserId,communities,eventId,initialResponse}:Props){
+ const router=useRouter();
  const [title,setTitle]=useState("");const [description,setDescription]=useState("");const [communityId,setCommunityId]=useState(communities?.[0]?.id??"");const [startsAt,setStartsAt]=useState("");const [location,setLocation]=useState("");
  const [response,setResponse]=useState(initialResponse??null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  async function create(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setMessage("");try{
   const supabase=createClient();const {data:auth}=await supabase.auth.getUser();if(!auth.user||auth.user.id!==currentUserId)throw new Error("Your session expired.");
   const {error}=await supabase.from("community_events").insert({community_id:communityId,created_by:currentUserId,title:title.trim(),description:description.trim(),starts_at:new Date(startsAt).toISOString(),location_label:location.trim()});
-  if(error)throw error;setTitle("");setDescription("");setStartsAt("");setLocation("");setMessage("Event created for your community.");
+  if(error)throw error;setTitle("");setDescription("");setStartsAt("");setLocation("");setMessage("Event created for your community.");router.refresh();
  }catch(e){setMessage(e instanceof Error?e.message:"Event could not be created.");}finally{setBusy(false);}}
  async function toggle(){if(!eventId)return;setBusy(true);setMessage("");try{
   const supabase=createClient();const {data:auth}=await supabase.auth.getUser();if(!auth.user||auth.user.id!==currentUserId)throw new Error("Your session expired.");
