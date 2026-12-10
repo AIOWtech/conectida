@@ -141,12 +141,7 @@ export default async function HomePage() {
 
           <section className="right-card">
             <div className="right-card-heading"><h3>Explore communities</h3><Link href="/communities" className="social-search-link">Open</Link></div>
-            <p className="right-card-description">Find conversations around the things you care about.</p>
-            <div className="coming-list">
-              <div><span className="coming-icon coming-purple">⌘</span><span><strong>Technology</strong><small>Community space</small></span></div>
-              <div><span className="coming-icon coming-blue">✳</span><span><strong>Science</strong><small>Community space</small></span></div>
-              <div><span className="coming-icon coming-orange">✺</span><span><strong>Creative arts</strong><small>Community space</small></span></div>
-            </div>
+            <p className="right-card-description">Create a private group, share its invite slug, approve members and start discussions around shared interests.</p>
           </section>
 
           <section className="right-card crossconnect-card">
