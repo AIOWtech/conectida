@@ -6,8 +6,11 @@ import { createClient } from "@/lib/supabase/client";
 
 export type PostRecord = {
   id: string;
+  author_id: string;
   body: string;
   created_at: string;
+  author_name: string;
+  author_username: string | null;
 };
 
 type PostsPanelProps = {
@@ -69,12 +72,12 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
   }
 
   return (
-    <section className="social-panel" aria-label="Your posts">
+    <section className="social-panel" aria-label="Your network feed">
       <div className="social-panel-heading">
         <div>
           <div className="auth-kicker">YOUR SPACE</div>
-          <h2>Your timeline</h2>
-          <p>Share an update. Your posts are private and visible only to you for now.</p>
+          <h2>Your network feed</h2>
+          <p>Share an update with your network. Only people you approve as connections can see your posts.</p>
         </div>
         <span className="timeline-count">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
       </div>
@@ -104,25 +107,32 @@ export default function PostsPanel({ posts, currentUserId, loadError }: PostsPan
         {posts.length === 0 ? (
           <div className="post-empty">
             <span aria-hidden="true">✳</span>
-            <h3>Your first post starts here.</h3>
-            <p>Your timeline will show your real posts here. Nothing is pre-filled or simulated.</p>
+            <h3>Your feed is ready for your network.</h3>
+            <p>Your posts and updates from accepted connections will appear here. Nothing is pre-filled or simulated.</p>
           </div>
         ) : posts.map((post) => (
           <article className="post-card" key={post.id}>
             <div className="post-card-top">
               <div className="post-author">
-                <span className="post-avatar" aria-hidden="true">C</span>
-                <div><strong>You</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+                <span className="post-avatar" aria-hidden="true">{post.author_name.slice(0, 1).toUpperCase()}</span>
+                <div>
+                  <strong>{post.author_name}</strong>
+                  <time dateTime={post.created_at}>
+                    {post.author_username ? `@${post.author_username} · ` : ""}{new Date(post.created_at).toLocaleString()}
+                  </time>
+                </div>
               </div>
-              <button
-                type="button"
-                className="post-delete"
-                onClick={() => removePost(post.id)}
-                disabled={deletingId === post.id}
-                aria-label="Delete this post"
-              >
-                {deletingId === post.id ? "Deleting…" : "Delete"}
-              </button>
+              {post.author_id === currentUserId && (
+                <button
+                  type="button"
+                  className="post-delete"
+                  onClick={() => removePost(post.id)}
+                  disabled={deletingId === post.id}
+                  aria-label="Delete this post"
+                >
+                  {deletingId === post.id ? "Deleting…" : "Delete"}
+                </button>
+              )}
             </div>
             <p className="post-body">{post.body}</p>
           </article>
