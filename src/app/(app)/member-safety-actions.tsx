@@ -39,7 +39,7 @@ export default function MemberSafetyActions({currentUserId,targetUserId,targetPo
       const supabase=createClient();
       const {data}=await supabase.auth.getUser();
       if(!data.user || data.user.id!==currentUserId) throw new Error("Your session expired.");
-      const payload={reporter_id:currentUserId,target_user_id:targetUserId??null,target_post_id:targetPostId??null,reason,details:details.trim()};
+      const payload={reporter_id:currentUserId,target_user_id:targetPostId?null:(targetUserId??null),target_post_id:targetPostId??null,reason,details:details.trim()};
       const {error}=await supabase.from("member_reports").insert(payload);
       if(error) throw error;
       setShowReport(false); setDetails(""); setMessage("Report submitted privately. Thank you for helping keep Conectida safer.");
