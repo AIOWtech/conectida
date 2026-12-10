@@ -3,10 +3,6 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PostsPanel, { type PostRecord } from "../posts-panel";
 
-function UnderProduction({ compact = false }: { compact?: boolean }) {
-  return <span className={compact ? "production-tag production-tag-small" : "production-tag"}>Under production</span>;
-}
-
 export default async function HomePage() {
   const supabase = await createClient();
   const { data: claimsData } = await supabase.auth.getClaims();
@@ -37,10 +33,11 @@ export default async function HomePage() {
   );
   const authorIds = [userId, ...connectionIds];
 
-  const [{ data: postData, error: postsError }, { data: authorProfiles }] = await Promise.all([
+  const [{ data: postData, error: postsError }, { data: authorProfiles }, { data: savedDraft }] = await Promise.all([
     supabase.from("posts").select("id,author_id,body,created_at")
       .in("author_id", authorIds).order("created_at", { ascending: false }).limit(50),
     supabase.from("profiles").select("id,display_name,username").in("id", authorIds),
+    supabase.from("post_drafts").select("body").eq("user_id", userId).maybeSingle(),
   ]);
 
   const authorById = new Map((authorProfiles ?? []).map((author) => [author.id, author]));
@@ -65,8 +62,7 @@ export default async function HomePage() {
         </Link>
         <div className="social-search-wrap">
           <span aria-hidden="true">⌕</span>
-          <input aria-label="Search Conectida" placeholder="Search people, topics and communities" disabled />
-          <UnderProduction compact />
+          <Link href="/search" className="social-search-link">Discover members</Link>
         </div>
         <div className="social-top-actions">
           <span className="top-production-note">Some features are still being built</span>
@@ -78,28 +74,28 @@ export default async function HomePage() {
 
       <div className="social-layout">
         <aside className="social-left-rail" aria-label="Main navigation">
-          <div className="rail-section-label">YOUR NETWORK</div>
-          <Link href="/home" className="rail-link rail-link-active"><span>⌂</span> Home</Link>
-          <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
-          <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
-          <div className="rail-link rail-link-muted"><span>◎</span> Explore <UnderProduction compact /></div>
-          <div className="rail-link rail-link-muted"><span>▤</span> Communities <UnderProduction compact /></div>
-          <div className="rail-link rail-link-muted"><span>✉</span> Messages <UnderProduction compact /></div>
-          <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
-          {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
-
-          <div className="rail-divider" />
-          <div className="rail-section-label">FIELDS <UnderProduction compact /></div>
-          <div className="rail-space"><span className="space-icon space-violet">⌘</span><span>Technology</span></div>
-          <div className="rail-space"><span className="space-icon space-blue">✳</span><span>Science</span></div>
-          <div className="rail-space"><span className="space-icon space-orange">✺</span><span>Creative arts</span></div>
-          <div className="rail-space"><span className="space-icon space-green">↗</span><span>Business</span></div>
-          <p className="rail-footnote">Your interests shape the communities you’ll be able to explore.</p>
-
-          <div className="rail-account">
-            <span className="account-avatar">{initials}</span>
-            <Link href="/profile" className="rail-account-copy" style={{textDecoration:"none"}}><strong>{displayName}</strong><small>@{profile.username}</small></Link>
-            <span className="account-menu">···</span>
+          <div className="left-tray-card">
+            <div className="rail-section-label">YOUR SPACE</div>
+            <Link href="/home" className="rail-link rail-link-active" aria-current="page"><span>⌂</span> Home</Link>
+            <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
+            <Link href="/messages" className="rail-link"><span>✉</span> Messages</Link>
+            <Link href="/saved" className="rail-link"><span>☆</span> Saved posts</Link>
+            <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
+            <div className="rail-divider" />
+            <div className="rail-section-label">EXPLORE</div>
+            <Link href="/search" className="rail-link"><span>⌕</span> Discover people</Link>
+            <Link href="/communities" className="rail-link"><span>▤</span> Communities</Link>
+            <Link href="/events" className="rail-link"><span>◷</span> Events</Link>
+            {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
+            <div className="rail-divider" />
+            <div className="rail-section-label">ACCOUNT</div>
+            <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
+            <Link href="/profile#edit-profile" className="rail-link"><span>⚙</span> Profile settings</Link>
+            <Link href="#create-post" className="rail-create-link"><span>＋</span> Create a post</Link>
+            <div className="rail-account">
+              <span className="account-avatar">{initials}</span>
+              <Link href="/profile" className="rail-account-copy" style={{textDecoration:"none"}}><strong>{displayName}</strong><small>@{profile.username}</small></Link>
+            </div>
           </div>
         </aside>
 
@@ -115,7 +111,7 @@ export default async function HomePage() {
 
           <div className="feed-tabs" aria-label="Feed views">
             <span className="feed-tab feed-tab-active">Connections feed</span>
-            <span className="feed-tab feed-tab-disabled">Discover <UnderProduction compact /></span>
+            <Link href="/search" className="feed-tab">Discover members</Link>
           </div>
 
           <div className="feed-notice">
@@ -123,7 +119,7 @@ export default async function HomePage() {
             <div><strong>Your network, with your permission.</strong><p>Real posts from you and accepted connections appear here. A pending request never unlocks private posts.</p></div>
           </div>
 
-          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} />
+          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} initialDraft={savedDraft?.body ?? ""} />
         </section>
 
         <aside className="social-right-rail" aria-label="Conectida updates">
@@ -137,17 +133,12 @@ export default async function HomePage() {
           </section>
 
           <section className="right-card">
-            <div className="right-card-heading"><h3>Explore communities</h3><UnderProduction compact /></div>
-            <p className="right-card-description">Find conversations around the things you care about.</p>
-            <div className="coming-list">
-              <div><span className="coming-icon coming-purple">⌘</span><span><strong>Technology</strong><small>Community space</small></span></div>
-              <div><span className="coming-icon coming-blue">✳</span><span><strong>Science</strong><small>Community space</small></span></div>
-              <div><span className="coming-icon coming-orange">✺</span><span><strong>Creative arts</strong><small>Community space</small></span></div>
-            </div>
+            <div className="right-card-heading"><h3>Explore communities</h3><Link href="/communities" className="social-search-link">Open</Link></div>
+            <p className="right-card-description">Create a private group, share its invite slug, approve members and start discussions around shared interests.</p>
           </section>
 
           <section className="right-card crossconnect-card">
-            <div className="right-card-heading"><h3>CrossConnect</h3><UnderProduction compact /></div>
+            <div className="right-card-heading"><h3>Discover people</h3><Link href="/search" className="social-search-link">Explore</Link></div>
             <div className="crossconnect-symbol">✳</div>
             <p>Discover people whose skills and interests complement yours — even across different fields.</p>
           </section>
@@ -155,7 +146,7 @@ export default async function HomePage() {
           <section className="right-card account-card">
             <div className="right-card-heading"><h3>Your account</h3><span className="account-type-pill">{profile.account_type}</span></div>
             <Link href="/profile" className="account-card-user" style={{textDecoration:"none"}}><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></Link>
-            <div className="account-private-note">Your profile and posts are private by default. Only connections you approve can view your posts.</div>
+            <div className="account-private-note">Choose whether your profile appears in member discovery. Your posts remain private to approved connections.</div>
           </section>
 
           <footer className="social-footer">
@@ -168,7 +159,8 @@ export default async function HomePage() {
       <nav className="mobile-social-nav" aria-label="Mobile navigation">
         <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
         <Link href="/connections"><span>♧</span>Connections</Link>
-        <span><span>✚</span>Create <UnderProduction compact /></span>
+        <Link href="/search"><span>⌕</span>Discover</Link>
+        <Link href="/communities"><span>▤</span>Groups</Link>
         <Link href="/notifications"><span>♧</span>Alerts{unreadCount ? <small> · {unreadCount}</small> : null}</Link>
         <Link href="/profile"><span>◉</span>Profile</Link>
       </nav>

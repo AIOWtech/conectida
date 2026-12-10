@@ -6,7 +6,7 @@ export default async function NotificationsPage(){
  const supabase=await createClient(); const {data:claims}=await supabase.auth.getClaims(); if(!claims?.claims) redirect("/login");
  const userId=claims.claims.sub as string;
  const {data:items}=await supabase.from("notifications").select("id,kind,title,body,href,read_at,created_at").eq("user_id",userId).order("created_at",{ascending:false}).limit(60);
- return <main style={shell}><header style={topbar}><Link href="/home" style={brand}>conectida.</Link><Link href="/connections" style={nav}>Connections</Link></header><section style={content}><Link href="/home" style={back}>← Back to home</Link><div style={eyebrow}>YOUR ACTIVITY</div><h1 style={heading}>Notifications</h1><p style={muted}>Private updates about your connections and reports.</p><NotificationsPanel items={items??[]}/></section></main>;
+ return <main style={shell}><header style={topbar}><Link href="/home" style={brand}>conectida.</Link><Link href="/connections" style={nav}>Connections</Link></header><section style={content}><Link href="/home" style={back}>← Back to home</Link><div style={eyebrow}>YOUR ACTIVITY</div><h1 style={heading}>Notifications</h1><p style={muted}>Private updates about your connections and reports.</p><NotificationsPanel items={items??[]} userId={userId}/></section></main>;
 }
 const shell:React.CSSProperties={minHeight:"100vh",background:"#f7f8fc",color:"#30384a"};
 const topbar:React.CSSProperties={height:64,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 max(20px,calc((100% - 1040px)/2))",background:"#fff",borderBottom:"1px solid #e8ebf2"};

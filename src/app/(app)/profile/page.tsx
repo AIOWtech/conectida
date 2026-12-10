@@ -8,7 +8,7 @@ export default async function ProfilePage() {
   const {data:claims}=await supabase.auth.getClaims();
   if(!claims?.claims) redirect("/login");
   const userId=claims.claims.sub as string;
-  const {data:profile,error}=await supabase.from("profiles").select("id,display_name,username,account_type,bio,avatar_url,onboarding_completed").eq("id",userId).single();
+  const {data:profile,error}=await supabase.from("profiles").select("id,display_name,username,account_type,bio,avatar_url,headline,website_url,public_discoverable,onboarding_completed").eq("id",userId).single();
   if(error || !profile?.onboarding_completed) redirect("/onboarding");
   const {count}=await supabase.from("posts").select("id",{count:"exact",head:true}).eq("author_id",userId);
   return <main style={shell}>
@@ -16,14 +16,14 @@ export default async function ProfilePage() {
     <section style={content}>
       <Link href="/home" style={back}>← Back to home</Link>
       <div style={eyebrow}>YOUR ACCOUNT</div><h1 style={heading}>Your profile</h1>
-      <p style={muted}>This profile is private by default. Only approved connections can view your posts.</p>
+      <p style={muted}>Your profile can appear in member discovery if you enable it below. Your posts remain visible only to approved connections.</p>
       <section style={card}>
         <div style={avatar}>{(profile.display_name||profile.username||"C").slice(0,1).toUpperCase()}</div>
-        <h2 style={name}>{profile.display_name}</h2><p style={handle}>@{profile.username} · {profile.account_type}</p>
-        <p style={bio}>{profile.bio || "Add a short introduction to tell your connections about yourself."}</p>
+        <h2 style={name}>{profile.display_name}</h2><p style={handle}>@{profile.username} · {profile.account_type}</p>{profile.headline?<p style={handle}>{profile.headline}</p>:null}
+        <p style={bio}>{profile.bio || "Add a short introduction to tell your connections about yourself."}</p>{profile.website_url?<a href={profile.website_url} target="_blank" rel="noreferrer" style={navLink}>{profile.website_url}</a>:null}
         <p style={muted}>{count??0} posts</p>
       </section>
-      <section style={card}><h2 style={subheading}>Edit profile</h2><ProfileEditor userId={userId} displayName={profile.display_name} bio={profile.bio??""} accountType={profile.account_type}/></section>
+      <section id="edit-profile" style={card}><h2 style={subheading}>Edit profile</h2><ProfileEditor userId={userId} displayName={profile.display_name} bio={profile.bio??""} accountType={profile.account_type} headline={profile.headline??""} websiteUrl={profile.website_url??""} publicDiscoverable={profile.public_discoverable??false}/></section>
     </section>
   </main>;
 }
