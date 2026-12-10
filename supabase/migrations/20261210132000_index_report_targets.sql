@@ -1,0 +1,2 @@
+create index if not exists member_reports_target_user_idx on public.member_reports(target_user_id) where target_user_id is not null;
+create index if not exists member_reports_target_post_idx on public.member_reports(target_post_id) where target_post_id is not null;
