@@ -1,11 +1,11 @@
 {
   "name": "Conectida",
   "short_name": "Conectida",
-  "description": "One global network for people, interests, and ideas.",
+  "description": "One world. Every voice. Unlimited connections.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#10131c",
-  "theme_color": "#10131c",
+  "background_color": "#101713",
+  "theme_color": "#101713",
   "icons": [
     {
       "src": "/icon.svg",
