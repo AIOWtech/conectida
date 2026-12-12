@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <Link className="auth-back" href="/">Back to home</Link>
       </header>
       <section className="auth-content">{children}</section>
-      <footer className="auth-footer">AIOWtech · One world. Different fields. Connected people.</footer>
+      <footer className="auth-footer">AIOWtech · One world. Every voice. Unlimited connections.</footer>
     </main>
   );
 }

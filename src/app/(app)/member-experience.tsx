@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 const primaryItems = [
   { href: "/home", label: "Home", icon: "⌂" },
@@ -34,6 +34,33 @@ function NavLink({ href, label, icon, active }: { href: string; label: string; i
 export default function MemberExperience({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const onHome = pathname === "/home";
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  useEffect(() => {
+    const applyTheme = (value: "dark" | "light") => {
+      setTheme(value);
+      document.documentElement.dataset.theme = value;
+    };
+    const saved = window.localStorage.getItem("conectida-theme");
+    const preferred = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    applyTheme(saved === "light" || saved === "dark" ? saved : preferred);
+
+    function syncTheme(event: StorageEvent) {
+      if (event.key === "conectida-theme" && (event.newValue === "light" || event.newValue === "dark")) {
+        applyTheme(event.newValue);
+      }
+    }
+    window.addEventListener("storage", syncTheme);
+    return () => window.removeEventListener("storage", syncTheme);
+  }, []);
+
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    window.localStorage.setItem("conectida-theme", next);
+  }
+
   return (
     <div className="ig-app">
       <aside className="ig-sidebar">
@@ -54,6 +81,10 @@ export default function MemberExperience({ children }: { children: ReactNode }) 
             <span className="ig-avatar-placeholder">C</span>
             <span><strong>Your profile</strong><small>Account and settings</small></span>
           </Link>
+          <button type="button" className="ig-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+            <span aria-hidden="true">{theme === "dark" ? "☼" : "☾"}</span>
+            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          </button>
           <form action="/auth/signout" method="post">
             <button type="submit" className="ig-logout">↗ <span>Sign out</span></button>
           </form>
@@ -64,7 +95,12 @@ export default function MemberExperience({ children }: { children: ReactNode }) 
         <Link href="/home" className="ig-wordmark">
           <span className="ig-logo-symbol"><i /><i /><i /><i /></span><span>conectida</span>
         </Link>
-        <Link href="/search" className="ig-mobile-search" aria-label="Search">⌕</Link>
+        <div className="ig-mobile-header-actions">
+          <Link href="/search" className="ig-mobile-search" aria-label="Search">⌕</Link>
+          <button type="button" className="ig-mobile-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+            {theme === "dark" ? "☼" : "☾"}
+          </button>
+        </div>
       </header>
 
       <div className={`ig-main-area${onHome ? " is-feed-page" : ""}`}>

@@ -4,7 +4,7 @@ import "./conectida-theme.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Conectida — One world. Different fields.",
+    default: "Conectida — One world. Every voice.",
     template: "%s | Conectida",
   },
   description:
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#101114",
+  themeColor: "#101713",
 };
 
 export default function RootLayout({

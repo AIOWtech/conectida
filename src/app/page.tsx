@@ -79,7 +79,7 @@ export default function HomePage() {
             <a className="button-secondary" href="/login">Log in to Conectida <span aria-hidden="true">→</span></a>
           </div>
           <p className="hero-signup-note">New here? Join the network in a few steps.</p>
-          <div className="hero-footnote"><span className="orbit-icon">◎</span> One world. Different fields. Connected people.</div>
+          <div className="hero-footnote"><span className="orbit-icon">◎</span> One world. Every voice. Unlimited connections.</div>
         </div>
 
         <div className="hero-art" aria-label="Abstract illustration of connected communities">
@@ -181,7 +181,7 @@ export default function HomePage() {
 
       <footer className="footer section-wrap">
         <a className="brand footer-brand" href="#top"><BrandMark /><span>conectida<span className="brand-period">.</span></span></a>
-        <p>One world. Different fields. Connected people.</p>
+        <p>One world. Every voice. Unlimited connections.</p>
         <span className="footer-company">AIOWtech · Building a more connected world</span>
         <span className="copyright">© {new Date().getFullYear()} Conectida</span>
       </footer>

@@ -1,6 +1,6 @@
 # Conectida
 
-**One world. Different fields. Connected people.**
+**One world. Every voice. Unlimited connections.**
 
 Conectida is a global social network bringing people, interests, communities, and ideas together across disciplines.
 
@@ -34,15 +34,31 @@ In the Supabase Dashboard, set the Auth **Site URL** to the production Conectida
 - `https://YOUR-PRODUCTION-DOMAIN/auth/callback`
 - `https://YOUR-PREVIEW-DOMAIN/auth/callback`
 
-## Current implementation
+## Implemented product
 
-- Email/password registration and sign-in.
-- Email confirmation callback and password recovery flow.
-- Cookie-based Supabase SSR sessions with Next.js middleware refresh.
-- Protected member workspace.
-- Profile onboarding with username, display name, account type, and interest selection.
-- Profile, field, and interest tables protected by Row Level Security.
-- Member profiles are private by default. Public discovery controls will be introduced only with appropriate privacy and safety safeguards.
+- Email/password registration and sign-in, email confirmation, and password recovery.
+- Protected member workspace with persistent light/dark appearance preference.
+- Profile onboarding and editing for personal, creator, and organisation accounts, including opt-in member discovery.
+- Private-by-default profiles, accepted connection requests, and connection-only post visibility.
+- Text posts, polls, private drafts, post editing and deletion, reactions, comments, reposts, and saved posts.
+- Private one-to-one messaging and notifications, including live notification updates.
+- Invitation-based communities with owner approval, discussions, community events, and event RSVPs.
+- Member search and profile discovery for members who opt in.
+- Blocking, content reports, and moderator review.
+- Supabase Auth sessions, PostgreSQL, and Row Level Security.
+
+## Still in development
+
+The following items in the product roadmap are not yet available and are not represented as working features:
+
+- Story publishing/viewing, image and video uploads, media posts, and short-form video.
+- Follow-based feeds, public trending topics, and recommendations.
+- Search across posts, communities, events, videos, and opportunities.
+- Job and collaboration opportunity listings.
+- Group messaging, message attachments, typing indicators, and message search.
+- Nested comment replies, post sharing, and author follow controls.
+- AI writing and discovery assistance.
+- Dedicated security, notification, and appearance settings pages; account deactivation and deletion.
 
 ## Development
 
@@ -62,10 +78,6 @@ npm run lint
 npm run typecheck
 npm run build
 ```
-
-## Project status
-
-The initial landing page and identity/onboarding foundation are implemented. The social feed, communities, messaging, media, AI discovery, and moderation systems are future development stages and are not represented as live features yet.
 
 ## Ownership
 
