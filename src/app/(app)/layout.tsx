@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "../auth.css";
+import "../conectida-theme.css";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
