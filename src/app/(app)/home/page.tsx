@@ -41,6 +41,7 @@ export default async function HomePage() {
   ]);
 
   const authorById = new Map((authorProfiles ?? []).map((author) => [author.id, author]));
+  const circle = (authorProfiles ?? []).filter((author) => author.id !== userId && author.username).slice(0, 8);
   const posts: PostRecord[] = (postData ?? []).map((post) => {
     const author = authorById.get(post.author_id);
     return {
@@ -54,116 +55,56 @@ export default async function HomePage() {
   const initials = displayName.slice(0, 1).toUpperCase();
 
   return (
-    <main className="social-app-shell">
-      <header className="social-topbar">
-        <Link href="/home" className="social-brand" aria-label="Conectida home">
-          <span className="social-brand-mark"><i /><i /><i /><i /></span>
-          <span>conectida<span className="brand-period">.</span></span>
-        </Link>
-        <div className="social-search-wrap">
-          <span aria-hidden="true">⌕</span>
-          <Link href="/search" className="social-search-link">Discover members</Link>
-        </div>
-        <div className="social-top-actions">
-          <span className="top-production-note">Some features are still being built</span>
-          <form action="/auth/signout" method="post">
-            <button className="social-signout" type="submit">Sign out</button>
-          </form>
-        </div>
-      </header>
+    <main className="ig-feed-page">
+      <section className="ig-feed-column">
+        <header className="ig-feed-heading">
+          <div>
+            <span className="ig-feed-kicker">YOUR CONECTIDA SPACE</span>
+            <h1>Home</h1>
+          </div>
+          <Link href="/search" className="ig-discover-link">Discover people <span aria-hidden="true">↗</span></Link>
+        </header>
 
-      <div className="social-layout">
-        <aside className="social-left-rail" aria-label="Main navigation">
-          <div className="left-tray-card">
-            <div className="rail-section-label">YOUR SPACE</div>
-            <Link href="/home" className="rail-link rail-link-active" aria-current="page"><span>⌂</span> Home</Link>
-            <Link href="/connections" className="rail-link"><span>♧</span> Connections</Link>
-            <Link href="/messages" className="rail-link"><span>✉</span> Messages</Link>
-            <Link href="/saved" className="rail-link"><span>☆</span> Saved posts</Link>
-            <Link href="/notifications" className="rail-link"><span>♧</span> Notifications {unreadCount ? <span className="account-type-pill">{unreadCount}</span> : null}</Link>
-            <div className="rail-divider" />
-            <div className="rail-section-label">EXPLORE</div>
-            <Link href="/search" className="rail-link"><span>⌕</span> Discover people</Link>
-            <Link href="/communities" className="rail-link"><span>▤</span> Communities</Link>
-            <Link href="/events" className="rail-link"><span>◷</span> Events</Link>
-            {isModerator ? <Link href="/moderation" className="rail-link"><span>⚑</span> Moderation</Link> : null}
-            <div className="rail-divider" />
-            <div className="rail-section-label">ACCOUNT</div>
-            <Link href="/profile" className="rail-link"><span>◉</span> My profile</Link>
-            <Link href="/profile#edit-profile" className="rail-link"><span>⚙</span> Profile settings</Link>
-            <Link href="#create-post" className="rail-create-link"><span>＋</span> Create a post</Link>
-            <div className="rail-account">
-              <span className="account-avatar">{initials}</span>
-              <Link href="/profile" className="rail-account-copy" style={{textDecoration:"none"}}><strong>{displayName}</strong><small>@{profile.username}</small></Link>
+        <section className="ig-circle-card" aria-label="Your connections">
+          <div className="ig-circle-heading"><h2>Your circle</h2><Link href="/connections">See all</Link></div>
+          {circle.length ? (
+            <div className="ig-circle-list">
+              {circle.map((member) => (
+                <Link href={`/u/${member.username}`} className="ig-circle-member" key={member.id}>
+                  <span className="ig-circle-avatar">{(member.display_name || member.username || "C").slice(0, 1).toUpperCase()}</span>
+                  <span>{member.display_name || `@${member.username}`}</span>
+                </Link>
+              ))}
             </div>
-          </div>
-        </aside>
-
-        <section className="social-main-column">
-          <div className="feed-heading">
-            <div>
-              <div className="feed-eyebrow">YOUR CONECTIDA SPACE</div>
-              <h1>Your home</h1>
-              <p>A space for your ideas, interests and connections.</p>
+          ) : (
+            <div className="ig-circle-empty">
+              <span className="ig-circle-avatar">＋</span>
+              <p>Your approved connections will show up here.</p>
+              <Link href="/search">Find people</Link>
             </div>
-            <span className="private-indicator"><span /> Private space</span>
-          </div>
-
-          <div className="feed-tabs" aria-label="Feed views">
-            <span className="feed-tab feed-tab-active">Connections feed</span>
-            <Link href="/search" className="feed-tab">Discover members</Link>
-          </div>
-
-          <div className="feed-notice">
-            <span className="notice-icon">✦</span>
-            <div><strong>Your network, with your permission.</strong><p>Real posts from you and accepted connections appear here. A pending request never unlocks private posts.</p></div>
-          </div>
-
-          <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} initialDraft={savedDraft?.body ?? ""} />
+          )}
         </section>
 
-        <aside className="social-right-rail" aria-label="Conectida updates">
-          <section className="right-card welcome-card">
-            <div className="welcome-card-art"><span>✳</span><i /><i /><i /></div>
-            <div className="welcome-card-body">
-              <div className="right-card-kicker">WELCOME TO CONECTIDA</div>
-              <h2>One world.<br />Many perspectives.</h2>
-              <p>Bring every side of your curiosity into one connected space.</p>
-            </div>
-          </section>
+        <div className="ig-feed-privacy"><span aria-hidden="true">◉</span> Posts are shared only with your approved connections.</div>
+        <PostsPanel posts={posts} currentUserId={userId} loadError={postsError?.message ?? null} initialDraft={savedDraft?.body ?? ""} />
+      </section>
 
-          <section className="right-card">
-            <div className="right-card-heading"><h3>Explore communities</h3><Link href="/communities" className="social-search-link">Open</Link></div>
-            <p className="right-card-description">Create a private group, share its invite slug, approve members and start discussions around shared interests.</p>
-          </section>
-
-          <section className="right-card crossconnect-card">
-            <div className="right-card-heading"><h3>Discover people</h3><Link href="/search" className="social-search-link">Explore</Link></div>
-            <div className="crossconnect-symbol">✳</div>
-            <p>Discover people whose skills and interests complement yours — even across different fields.</p>
-          </section>
-
-          <section className="right-card account-card">
-            <div className="right-card-heading"><h3>Your account</h3><span className="account-type-pill">{profile.account_type}</span></div>
-            <Link href="/profile" className="account-card-user" style={{textDecoration:"none"}}><span className="account-avatar">{initials}</span><span><strong>{displayName}</strong><small>@{profile.username}</small></span></Link>
-            <div className="account-private-note">Choose whether your profile appears in member discovery. Your posts remain private to approved connections.</div>
-          </section>
-
-          <footer className="social-footer">
-            <span>About</span><span>Privacy</span><span>Guidelines</span><span>Help</span>
-            <p>© {new Date().getFullYear()} Conectida · AIOWtech</p>
-          </footer>
-        </aside>
-      </div>
-
-      <nav className="mobile-social-nav" aria-label="Mobile navigation">
-        <Link href="/home" className="mobile-nav-active"><span>⌂</span>Home</Link>
-        <Link href="/connections"><span>♧</span>Connections</Link>
-        <Link href="/search"><span>⌕</span>Discover</Link>
-        <Link href="/communities"><span>▤</span>Groups</Link>
-        <Link href="/notifications"><span>♧</span>Alerts{unreadCount ? <small> · {unreadCount}</small> : null}</Link>
-        <Link href="/profile"><span>◉</span>Profile</Link>
-      </nav>
+      <aside className="ig-feed-aside" aria-label="Your account and community">
+        <Link href="/profile" className="ig-account-shortcut">
+          <span className="ig-account-avatar">{initials}</span>
+          <span><strong>{displayName}</strong><small>@{profile.username}</small></span>
+          <span className="ig-aside-action">Profile</span>
+        </Link>
+        <section className="ig-aside-section">
+          <div className="ig-aside-heading"><h2>Make it yours</h2><span>EXPLORE</span></div>
+          <Link href="/communities" className="ig-aside-link"><span className="ig-aside-icon">◫</span><span><strong>Communities</strong><small>Join conversations around shared interests</small></span><b>›</b></Link>
+          <Link href="/events" className="ig-aside-link"><span className="ig-aside-icon">▦</span><span><strong>Events</strong><small>Find what’s happening across your network</small></span><b>›</b></Link>
+          <Link href="/messages" className="ig-aside-link"><span className="ig-aside-icon">✉</span><span><strong>Messages</strong><small>Talk privately with your connections</small></span><b>›</b></Link>
+          {isModerator ? <Link href="/moderation" className="ig-aside-link"><span className="ig-aside-icon">⚑</span><span><strong>Moderation</strong><small>Review member reports</small></span><b>›</b></Link> : null}
+        </section>
+        {unreadCount ? <Link href="/notifications" className="ig-unread-note">{unreadCount} unread {unreadCount === 1 ? "notification" : "notifications"} <span>›</span></Link> : null}
+        <p className="ig-feed-footer">About · Privacy · Guidelines · Help<br />© {new Date().getFullYear()} Conectida · AIOWtech</p>
+      </aside>
     </main>
   );
 }
