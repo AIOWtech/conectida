@@ -426,3 +426,68 @@
   .ig-mobile-tabs a.is-active { color: var(--ig-accent) !important; }
   .ig-mobile-create { width: 27px; height: 27px; display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 8px; }
 }
+
+
+/* Consistent treatment for legacy page-specific layouts and inline-styled cards */
+.ig-page-content main [style*="background: rgb(255, 255, 255)"],
+.ig-page-content main [style*="background: rgb(247, 248, 252)"],
+.ig-page-content main [style*="background: #fff"],
+.ig-page-content main [style*="background:#fff"] { background: var(--ig-panel) !important; }
+.ig-page-content main section[style*="background"],
+.ig-page-content main article[style*="background"] {
+  background: var(--ig-panel) !important;
+  border: 1px solid var(--ig-border) !important;
+  border-radius: 12px !important;
+}
+.ig-page-content main section[style*="padding"],
+.ig-page-content main article[style*="padding"] { padding: 18px !important; }
+.ig-page-content main input, .ig-page-content main textarea, .ig-page-content main select {
+  min-height: 42px;
+  border: 1px solid var(--ig-border) !important;
+  border-radius: 8px !important;
+  background: var(--ig-bg) !important;
+  color: var(--ig-text) !important;
+  padding: 10px 12px;
+}
+.ig-page-content main textarea { min-height: 100px; }
+.ig-page-content main button {
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--ig-border);
+  padding: 8px 13px;
+  background: var(--ig-panel-raised);
+  color: var(--ig-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ig-page-content main button[type="submit"] {
+  border-color: transparent;
+  background: var(--ig-accent);
+  color: #08271c;
+}
+.ig-page-content main button:disabled { opacity: .55; cursor: not-allowed; }
+.ig-page-content main a:hover { opacity: .86; }
+.ig-page-content main [style*="borderTop"],
+.ig-page-content main [style*="border-top"] { border-top-color: var(--ig-border) !important; }
+.ig-page-content main [style*="borderBottom"],
+.ig-page-content main [style*="border-bottom"] { border-bottom-color: var(--ig-border) !important; }
+.ig-page-content main [style*="border: 1px solid"],
+.ig-page-content main [style*="border:1px solid"] { border-color: var(--ig-border) !important; }
+.ig-page-content main [style*="color: rgb(48, 56, 74)"],
+.ig-page-content main [style*="color: rgb(48,56,74)"],
+.ig-page-content main [style*="color:#30384a"] { color: var(--ig-text) !important; }
+.ig-page-content main [style*="color: rgb(133, 141, 158)"],
+.ig-page-content main [style*="color: rgb(133,141,158)"],
+.ig-page-content main [style*="color:#858d9e"] { color: var(--ig-muted) !important; }
+.ig-page-content main [style*="color: rgb(112, 91, 217)"],
+.ig-page-content main [style*="color: rgb(112,91,217)"],
+.ig-page-content main [style*="color:#705bd9"] { color: var(--ig-accent) !important; }
+.ig-page-content main [style*="color: rgb(136, 121, 206)"],
+.ig-page-content main [style*="color: rgb(136,121,206)"],
+.ig-page-content main [style*="color:#8879ce"] { color: var(--ig-accent) !important; }
+.ig-page-content main [style*="box-shadow"] { box-shadow: none !important; }
+@media (max-width: 640px) {
+  .ig-page-content main section[style*="padding"],
+  .ig-page-content main article[style*="padding"] { padding: 14px !important; }
+  .ig-page-content .connections-page-heading { margin-bottom: 18px !important; }
+}
