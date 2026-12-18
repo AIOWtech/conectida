@@ -17,7 +17,7 @@ export async function updateSession(request: NextRequest) {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll(list: Array<{ name: string; value: string; options?: Parameters<typeof response.cookies.set>[2] }>) {
+      setAll(list: Array<{ name: string; value: string; options?: any }>) {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
