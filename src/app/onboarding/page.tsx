@@ -11,6 +11,6 @@ export default async function OnboardingPage() {
   if (!user) redirect("/sign-in");
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single<Profile>();
   if (!profile) redirect("/sign-in");
-  if (profile.onboarded) redirect("/");
+  if (profile.onboarded) redirect("/home");
   return <OnboardingFlow profile={profile} />;
 }

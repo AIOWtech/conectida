@@ -9,6 +9,7 @@ export async function updateSession(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
+    if (pathname === "/") return NextResponse.next({ request });
     if (pathname.startsWith("/setup")) return NextResponse.next({ request });
     return NextResponse.redirect(new URL("/setup", request.url));
   }
@@ -29,7 +30,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  const isPublic = pathname === "/" || PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if (!user && !isPublic) {
     const redirect = new URL("/sign-in", request.url);
