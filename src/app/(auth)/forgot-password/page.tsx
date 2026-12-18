@@ -1,44 +1,52 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Label } from "@/components/ui/input";
+import { getBrowserClient } from "@/lib/supabase/client";
+import { emailSchema } from "@/lib/validation";
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [done, setDone] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-      });
-      if (error) throw error;
-      setMessage("If an account exists for that email, a password reset link has been sent.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "We couldn't send the reset email. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const parsed = emailSchema.safeParse(new FormData(e.currentTarget).get("email"));
+    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    setLoading(true);
+    const { error } = await getBrowserClient().auth.resetPasswordForEmail(parsed.data, {
+      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+    });
+    setLoading(false);
+    if (error) return setError(error.message);
+    setDone(true);
   }
 
   return (
-    <div className="auth-card">
-      <div className="auth-kicker">ACCOUNT RECOVERY</div>
-      <h1>Reset your password.</h1>
-      <p className="auth-intro">Enter the email address connected to your account.</p>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="email">Email address</label>
-        <input id="email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
-        {message && <p className="auth-message" role="status">{message}</p>}
-        <button className="auth-submit" disabled={busy}>{busy ? "Sending…" : "Send reset link"} <span>↗</span></button>
-      </form>
-      <p className="auth-switch"><Link href="/login">Return to sign in</Link></p>
-    </div>
+    <>
+      <h2 className="text-2xl font-extrabold tracking-tight">Reset your password</h2>
+      <p className="mt-1.5 text-sm text-muted-foreground">Enter your email and we will send you a reset link.</p>
+      {done ? (
+        <p role="status" className="mt-6 rounded-xl bg-primary/10 px-4 py-3 text-sm text-primary">
+          If an account exists for that address, a reset link is on its way.
+        </p>
+      ) : (
+        <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+          <div>
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" name="email" type="email" autoComplete="email" required />
+          </div>
+          <FieldError message={error} />
+          <Button type="submit" className="w-full" size="lg" loading={loading}>Send reset link</Button>
+        </form>
+      )}
+      <p className="mt-6 text-center text-sm">
+        <Link href="/sign-in" className="font-semibold text-primary hover:underline">Back to sign in</Link>
+      </p>
+    </>
   );
 }

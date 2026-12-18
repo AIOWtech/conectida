@@ -1,52 +1,50 @@
 "use client";
 
-import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { FieldError, Input, Label } from "@/components/ui/input";
+import { getBrowserClient } from "@/lib/supabase/client";
+import { passwordSchema } from "@/lib/validation";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (password !== confirm) {
-      setMessage("The passwords do not match.");
-      return;
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    const form = new FormData(e.currentTarget);
+    if (form.get("password") !== form.get("confirm")) return setError("The passwords do not match.");
+    const parsed = passwordSchema.safeParse(form.get("password"));
+    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    setLoading(true);
+    const supabase = getBrowserClient();
+    const { error } = await supabase.auth.updateUser({ password: parsed.data });
+    if (error) {
+      setLoading(false);
+      return setError(error.message.includes("session") ? "This reset link has expired. Request a new one." : error.message);
     }
-    setBusy(true);
-    setMessage("");
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({ password });
-      if (error) throw error;
-      setMessage("Your password has been updated. You can now sign in.");
-      window.setTimeout(() => router.replace("/login"), 1200);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "We couldn't update your password. Request a new reset link and try again.");
-    } finally {
-      setBusy(false);
-    }
+    await supabase.auth.signOut();
+    router.replace("/sign-in?notice=password-updated");
   }
 
   return (
-    <div className="auth-card">
-      <div className="auth-kicker">SECURE YOUR ACCOUNT</div>
-      <h1>Choose a new password.</h1>
-      <p className="auth-intro">Use at least 8 characters for your new password.</p>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="password">New password</label>
-        <input id="password" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-        <label htmlFor="confirm">Confirm new password</label>
-        <input id="confirm" type="password" required minLength={8} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
-        {message && <p className="auth-message" role="status">{message}</p>}
-        <button className="auth-submit" disabled={busy}>{busy ? "Updating…" : "Update password"} <span>↗</span></button>
+    <>
+      <h2 className="text-2xl font-extrabold tracking-tight">Choose a new password</h2>
+      <form onSubmit={onSubmit} className="mt-6 space-y-4" noValidate>
+        <div>
+          <Label htmlFor="password">New password</Label>
+          <Input id="password" name="password" type="password" autoComplete="new-password" required />
+        </div>
+        <div>
+          <Label htmlFor="confirm">Confirm password</Label>
+          <Input id="confirm" name="confirm" type="password" autoComplete="new-password" required />
+        </div>
+        <FieldError message={error} />
+        <Button type="submit" className="w-full" size="lg" loading={loading}>Update password</Button>
       </form>
-      <p className="auth-switch"><Link href="/login">Return to sign in</Link></p>
-    </div>
+    </>
   );
 }
