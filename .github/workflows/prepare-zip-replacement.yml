@@ -3,8 +3,6 @@ name: Prepare Conectida ZIP replacement
 on:
   push:
     branches: [main]
-    paths:
-      - replacement.zip
   workflow_dispatch:
 
 permissions:
@@ -20,12 +18,16 @@ jobs:
         with:
           ref: main
 
-      - name: Validate and extract replacement
+      - name: Locate, validate and extract replacement
         shell: bash
         run: |
-          test -f replacement.zip || { echo "replacement.zip is missing"; exit 1; }
+          ZIP_PATH=""
+          for candidate in replacement.zip Replacement.zip; do
+            if [ -f "$candidate" ]; then ZIP_PATH="$candidate"; break; fi
+          done
+          test -n "$ZIP_PATH" || { echo "replacement.zip / Replacement.zip is missing"; exit 1; }
           mkdir -p /tmp/conectida-upload
-          unzip -q replacement.zip -d /tmp/conectida-upload
+          unzip -q "$ZIP_PATH" -d /tmp/conectida-upload
           test -f /tmp/conectida-upload/conectida/package.json || {
             echo "ZIP must contain a top-level conectida/ folder with package.json"
             exit 1
@@ -34,6 +36,7 @@ jobs:
             echo "ZIP is missing supabase/schema.sql"
             exit 1
           }
+          echo "ZIP_PATH=$ZIP_PATH" >> "$GITHUB_ENV"
 
       - name: Replace application source
         shell: bash
@@ -42,11 +45,12 @@ jobs:
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='replacement.zip' \
+            --exclude='Replacement.zip' \
             /tmp/conectida-upload/conectida/ ./
           # Keep the existing Vercel Supabase publishable-key variable name.
           grep -RIl 'NEXT_PUBLIC_SUPABASE_ANON_KEY' src README.md .env.example 2>/dev/null \
             | xargs -r sed -i 's/NEXT_PUBLIC_SUPABASE_ANON_KEY/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY/g'
-          rm -f replacement.zip
+          rm -f replacement.zip Replacement.zip
 
       - name: Open review pull request
         uses: peter-evans/create-pull-request@v7
