@@ -8,7 +8,7 @@ export async function createClient() {
       getAll() {
         return cookieStore.getAll();
       },
-      setAll(list: Array<{ name: string; value: string; options?: Parameters<typeof cookieStore.set>[2] }>) {
+      setAll(list: Array<{ name: string; value: string; options?: any }>) {
         try {
           list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
