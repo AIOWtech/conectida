@@ -1,12 +1,13 @@
 import { createBrowserClient } from "@supabase/ssr";
 
 export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  return createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
+}
 
-  if (!url || !key) {
-    throw new Error("Supabase is not configured. Add the project URL and publishable key to the deployment environment.");
-  }
+let singleton: ReturnType<typeof createClient> | null = null;
 
-  return createBrowserClient(url, key);
+/** Shared browser client so realtime channels and auth state are not duplicated. */
+export function getBrowserClient() {
+  if (!singleton) singleton = createClient();
+  return singleton;
 }

@@ -1,17 +1,9 @@
 {
   "name": "Conectida",
   "short_name": "Conectida",
-  "description": "One world. Every voice. Unlimited connections.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#101713",
-  "theme_color": "#101713",
-  "icons": [
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "background_color": "#f8f6f1",
+  "theme_color": "#0f5c4d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

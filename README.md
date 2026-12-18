@@ -1,84 +1,34 @@
 # Conectida
 
-**One world. Every voice. Unlimited connections.**
+One world. Every voice. Unlimited connections. A social network by AIOWtech.
 
-Conectida is a global social network bringing people, interests, communities, and ideas together across disciplines.
+Next.js 15 (App Router) · React 18 · TypeScript · Tailwind CSS · Radix UI · Lucide · Supabase (auth, Postgres, storage, realtime) · PWA.
 
-## Product direction
+## Run it
 
-- One identity across personal, creator, and organisation experiences.
-- Field-based communities and interest discovery.
-- Cross-field discovery through the CrossConnect concept.
-- Responsive web experience designed to become an installable PWA.
-- AI capabilities designed around user control, privacy, and useful discovery.
+1. Create a Supabase project and run `supabase/schema.sql` in the SQL editor (fresh project).
+2. In Authentication, URL configuration, add your site URL and `<site>/auth/callback` as redirect URLs.
+3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+4. `npm install` then `npm run dev`.
+5. Deploy to Vercel with the same environment variables.
 
-## Technology foundation
+Optional: set `ANTHROPIC_API_KEY` (server only) to enable Conectida AI. Without it the AI panel says it is not configured. AI output is always an editable draft; nothing is published without the user pressing Post.
 
-- Next.js App Router 15
-- React and TypeScript
-- Tailwind CSS
-- Supabase Auth, PostgreSQL, and Row Level Security
-- Vercel deployments
+## What is included
 
-## Environment variables
+- Auth: sign up, sign in, sign out, password recovery, email verification, onboarding (account type, username, interests, photo).
+- Home feed (For You, Following, Communities, Trending), stories with viewer, reactions and replies, composer for all post types, comments with nested replies, reposts, bookmarks, reports.
+- Explore, global search (people, organisations, posts, videos, communities, topics, events), short-video feed.
+- Profiles for Personal, Creator and Organisation accounts, follow, connect, block, restrict, edit profile.
+- Connections: requests, discovery with mutual connections, followers and following.
+- Communities: create, public or private, join requests, member directory, roles, rules, moderation queue and reports.
+- Messaging: direct and group chats, attachments (private storage, signed URLs), reactions, replies, read receipts, typing, online status, message search.
+- Notifications with categories, unread badges and preferences. Events with RSVP, attendees and live discussion. Jobs and opportunities with saved items.
+- Settings: account, privacy, security, notifications, appearance, blocked accounts, deactivation and deletion.
 
-Configure these in Vercel for Production, Preview, and Development:
+## Notes
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-
-Only the Supabase publishable key belongs in browser-accessible variables. Never add a Supabase secret or service-role key to a `NEXT_PUBLIC_*` variable.
-
-In the Supabase Dashboard, set the Auth **Site URL** to the production Conectida URL and add the production and Vercel preview callback URLs to the Auth redirect allow list:
-
-- `https://YOUR-PRODUCTION-DOMAIN/auth/callback`
-- `https://YOUR-PREVIEW-DOMAIN/auth/callback`
-
-## Implemented product
-
-- Email/password registration and sign-in, email confirmation, and password recovery.
-- Protected member workspace with persistent light/dark appearance preference.
-- Profile onboarding and editing for personal, creator, and organisation accounts, including opt-in member discovery.
-- Private-by-default profiles, accepted connection requests, and connection-only post visibility.
-- Text posts, polls, private drafts, post editing and deletion, reactions, comments, reposts, and saved posts.
-- Private one-to-one messaging and notifications, including live notification updates.
-- Invitation-based communities with owner approval, discussions, community events, and event RSVPs.
-- Member search and profile discovery for members who opt in.
-- Blocking, content reports, and moderator review.
-- Supabase Auth sessions, PostgreSQL, and Row Level Security.
-
-## Still in development
-
-The following items in the product roadmap are not yet available and are not represented as working features:
-
-- Story publishing/viewing, image and video uploads, media posts, and short-form video.
-- Follow-based feeds, public trending topics, and recommendations.
-- Search across posts, communities, events, videos, and opportunities.
-- Job and collaboration opportunity listings.
-- Group messaging, message attachments, typing indicators, and message search.
-- Nested comment replies, post sharing, and author follow controls.
-- AI writing and discovery assistance.
-- Dedicated security, notification, and appearance settings pages; account deactivation and deletion.
-
-## Development
-
-Requirements: Node.js 20.9 or newer.
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000.
-
-## Quality checks
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-## Ownership
-
-AIOWtech
+- There is no seed or demo data. Every list shows a real empty state until people use the app.
+- All access control is enforced by Postgres row level security in `supabase/schema.sql`. The anon key is public by design; the AI key never reaches the browser.
+- Run `select purge_expired_stories();` on a Supabase cron schedule to clear old stories.
+- Verified here: syntax of all source files and that every import resolves. A full `next build` and a live Supabase run were not possible in this environment, so run `npm run typecheck` and `npm run build` after installing.
