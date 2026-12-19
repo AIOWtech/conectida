@@ -1,4 +1,5 @@
 import { Logo } from "@/components/logo";
+import { SupportContact } from "@/components/auth/support-contact";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,6 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-sm">
           <Logo className="mb-8 lg:hidden" />
           {children}
+          <SupportContact />
         </div>
       </main>
     </div>
