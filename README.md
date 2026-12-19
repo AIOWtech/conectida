@@ -32,3 +32,11 @@ Optional: set `ANTHROPIC_API_KEY` (server only) to enable Conectida AI. Without 
 - All access control is enforced by Postgres row level security in `supabase/schema.sql`. The anon key is public by design; the AI key never reaches the browser.
 - Run `select purge_expired_stories();` on a Supabase cron schedule to clear old stories.
 - Verified here: syntax of all source files and that every import resolves. A full `next build` and a live Supabase run were not possible in this environment, so run `npm run typecheck` and `npm run build` after installing.
+
+## Memberships and Stripe billing
+
+The app includes Free, Premium ($2.99/month) and Premium Plus ($7.99/month) plans. Apply `supabase/migrations/202612190001_subscriptions.sql` before deploying this feature.
+
+Set these server-only Vercel environment variables for each environment you intend to test: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `SUPABASE_SERVICE_ROLE_KEY`. Keep all three private; never expose them with a `NEXT_PUBLIC_` prefix. Add a Stripe webhook endpoint at `/api/stripe/webhook` for `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`. Enable Adaptive Pricing for subscriptions in Stripe Dashboard to allow Stripe Checkout to present local currencies where supported. The integration uses USD as its base price and Stripe handles local-currency presentment and conversion. Configure the Stripe Billing Portal in the Dashboard before enabling customer self-service billing.
+
+The Stripe account and business representative must meet Stripe's age and eligibility requirements. Do not use another person's identity or account without their informed authorization.
