@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { LogOut, Menu, Monitor, Moon, Pencil, Plus, Search, Settings, Sparkles, Sun, User } from "lucide-react";
+import { Crown, LogOut, Menu, Monitor, Moon, Pencil, Plus, Search, Settings, Sparkles, Sun, User } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -104,6 +104,7 @@ function AccountMenu({ me }: { me: Profile }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => router.push(`/profile/${me.username}`)}><User /> View profile</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => router.push("/plans")}><Crown /> Plans & billing</DropdownMenuItem>
         <DropdownMenuItem onSelect={() => router.push("/settings")}><Settings /> Settings</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem danger onSelect={signOut}><LogOut /> Sign out</DropdownMenuItem>

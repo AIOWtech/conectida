@@ -70,6 +70,7 @@ export const NAV_ITEMS = [
   { href: "/videos", label: "Videos", icon: "play" },
   { href: "/jobs", label: "Jobs & opportunities", icon: "briefcase" },
   { href: "/profile", label: "Profile", icon: "user" },
+  { href: "/plans", label: "Plans & billing", icon: "crown" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ] as const;
 
