@@ -25,7 +25,7 @@ async function syncSubscription(subscription: Stripe.Subscription, fallbackUserI
     stripe_subscription_id: subscription.id,
     tier: active ? tier : "free",
     status: subscription.status,
-    current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+    current_period_end: new Date((subscription.items.data[0]?.current_period_end ?? Math.floor(Date.now() / 1000)) * 1000).toISOString(),
     cancel_at_period_end: subscription.cancel_at_period_end,
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
