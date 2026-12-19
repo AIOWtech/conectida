@@ -19,6 +19,11 @@ export async function POST(req: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
 
+  const { data: entitlement } = await supabase.from("subscriptions").select("tier,status").eq("user_id", user.id).maybeSingle();
+  if (!entitlement || !["premium", "premium_plus"].includes(entitlement.tier) || !["active", "trialing"].includes(entitlement.status)) {
+    return NextResponse.json({ error: "Conectida AI is a Premium feature. Choose a plan to unlock it.", code: "upgrade_required" }, { status: 403 });
+  }
+
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return NextResponse.json({ error: "Conectida AI is not configured yet. Add ANTHROPIC_API_KEY on the server to enable it.", code: "not_configured" }, { status: 503 });
 
