@@ -56,7 +56,7 @@ export default function LiveSessionsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Live Sessions" description="Host or join real-time video conversations with the Conectida community." />
+      <PageHeader title="Live Sessions" description="Host a video conversation with your accepted connections. Live rooms are visible only to connected people." />
       <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3"><span className="rounded-xl bg-primary/10 p-3 text-primary"><Radio /></span><div><h2 className="font-semibold">Start a live session</h2><p className="text-sm text-muted-foreground">Create a room, invite participants and meet face to face.</p></div></div>
         <Button onClick={() => setCreateOpen(true)}><Video /> Go live</Button>
