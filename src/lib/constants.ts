@@ -69,6 +69,7 @@ export const NAV_ITEMS = [
   { href: "/events", label: "Events", icon: "calendar" },
   { href: "/videos", label: "Videos", icon: "play" },
   { href: "/jobs", label: "Jobs & opportunities", icon: "briefcase" },
+  { href: "/creator-studio", label: "Creator Studio", icon: "chart" },
   { href: "/profile", label: "Profile", icon: "user" },
   { href: "/plans", label: "Plans & billing", icon: "crown" },
   { href: "/settings", label: "Settings", icon: "settings" },
