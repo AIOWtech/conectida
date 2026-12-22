@@ -27,7 +27,11 @@
     "tailwind-merge": "^2.5.4",
     "zod": "^3.23.8",
     "stripe": "^18.5.0",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@livekit/components-react": "^2.9.18",
+    "@livekit/components-styles": "^1.1.6",
+    "livekit-client": "^2.15.6",
+    "livekit-server-sdk": "^2.9.6"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
