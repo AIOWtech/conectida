@@ -153,7 +153,21 @@ export function PostCard({ post: initial, onDeleted, defaultOpen }: { post: Post
     }
   }
 
-  async function translatePost() {\n    if (translatedBody) { setTranslatedBody(null); return; }\n    const target = (navigator.language || "en").split("-")[0].toLowerCase();\n    if (!post.body.trim()) return;\n    setTranslating(true);\n    try {\n      const response = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: post.body, target }) });\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Translation failed.");\n      setTranslatedBody(data.translation);\n    } catch (e) { toast(e instanceof Error ? e.message : "Could not translate this post.", "error"); }\n    finally { setTranslating(false); }\n  }\n\n  async function share() {
+  async function translatePost() {
+    if (translatedBody) { setTranslatedBody(null); return; }
+    const target = (navigator.language || "en").split("-")[0].toLowerCase();
+    if (!post.body.trim()) return;
+    setTranslating(true);
+    try {
+      const response = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: post.body, target }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Translation failed.");
+      setTranslatedBody(data.translation);
+    } catch (e) { toast(e instanceof Error ? e.message : "Could not translate this post.", "error"); }
+    finally { setTranslating(false); }
+  }
+
+  async function share() {
     const url = `${window.location.origin}/post/${post.id}`;
     try {
       if (navigator.share) await navigator.share({ title: `Post by ${post.author.display_name}`, url });
