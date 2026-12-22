@@ -187,7 +187,7 @@ function PushDeviceCard() {
       {!supported ? <p className="text-sm text-muted-foreground">This browser does not support web push notifications. Try installing Conectida or using a supported browser.</p> : (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-sm"><p className="font-semibold">{enabled ? "Enabled on this device" : "Not enabled on this device"}</p><p className="text-muted-foreground">You can change this permission in your device or browser settings.</p></div>
-          <Button variant={enabled ? "outline" : "default"} onClick={enabled ? disable : enable} loading={busy}>{enabled ? "Turn off" : "Enable on this device"}</Button>
+          <Button variant={enabled ? "outline" : "primary"} onClick={enabled ? disable : enable} loading={busy}>{enabled ? "Turn off" : "Enable on this device"}</Button>
         </div>
       )}
     </Card>
