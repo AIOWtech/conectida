@@ -11,7 +11,16 @@ create index if not exists live_sessions_status_created_idx on public.live_sessi
 alter table public.live_sessions enable row level security;
 drop policy if exists "Signed-in users can view live sessions" on public.live_sessions;
 create policy "Signed-in users can view live sessions" on public.live_sessions
-  for select to authenticated using (status = 'live' or host_id = auth.uid());
+  for select to authenticated using (
+    host_id = auth.uid() or (
+      status = 'live' and exists (
+        select 1 from public.connections c
+        where c.status = 'accepted'
+          and ((c.requester_id = auth.uid() and c.addressee_id = live_sessions.host_id)
+            or (c.addressee_id = auth.uid() and c.requester_id = live_sessions.host_id))
+      )
+    )
+  );
 drop policy if exists "Users can create their own live sessions" on public.live_sessions;
 create policy "Users can create their own live sessions" on public.live_sessions
   for insert to authenticated with check (host_id = auth.uid() and status = 'live');
