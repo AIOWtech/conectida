@@ -127,6 +127,73 @@ function PrivacyTab() {
   );
 }
 
+function PushDeviceCard() {
+  const { toast } = useToast();
+  const [supported, setSupported] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const available = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+    setSupported(available);
+    if (!available) return;
+    navigator.serviceWorker.register("/sw.js").then((registration) => registration.pushManager.getSubscription()).then((subscription) => setEnabled(Boolean(subscription))).catch(() => setEnabled(false));
+  }, []);
+
+  function decodeKey(value: string) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = window.atob(base64);
+    return Uint8Array.from(raw, (char) => char.charCodeAt(0));
+  }
+
+  async function enable() {
+    setBusy(true);
+    try {
+      const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!publicKey) throw new Error("Push notifications are not configured yet.");
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("Notification permission was not granted on this device.");
+      const registration = await navigator.serviceWorker.register("/sw.js");
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(publicKey) as BufferSource });
+      const response = await fetch("/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: subscription.toJSON() }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not enable push notifications.");
+      setEnabled(true); toast("Push notifications enabled on this device.");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not enable push notifications.", "error");
+    } finally { setBusy(false); }
+  }
+
+  async function disable() {
+    setBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.getRegistration("/");
+      const subscription = await registration?.pushManager.getSubscription();
+      if (subscription) {
+        const response = await fetch("/api/push/subscribe", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not remove this device.");
+        await subscription.unsubscribe();
+      }
+      setEnabled(false); toast("Push notifications disabled on this device.");
+    } catch (err) {
+      toast(err instanceof Error ? err.message : "Could not disable push notifications.", "error");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Card title="Device push notifications" description="Get Conectida alerts on this device, even when the app is closed.">
+      {!supported ? <p className="text-sm text-muted-foreground">This browser does not support web push notifications. Try installing Conectida or using a supported browser.</p> : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm"><p className="font-semibold">{enabled ? "Enabled on this device" : "Not enabled on this device"}</p><p className="text-muted-foreground">You can change this permission in your device or browser settings.</p></div>
+          <Button variant={enabled ? "outline" : "primary"} onClick={enabled ? disable : enable} loading={busy}>{enabled ? "Turn off" : "Enable on this device"}</Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 function NotificationsTab() {
   const { prefs, set } = usePrefs();
   if (!prefs) return <ListSkeleton rows={4} />;
@@ -140,9 +207,12 @@ function NotificationsTab() {
     ["notify_events", "Events", "RSVPs to events you host."],
   ];
   return (
+    <div className="space-y-4">
+    <PushDeviceCard />
     <Card title="Notification preferences" description="Choose which activity creates a notification.">
       {rows.map(([k, l, d]) => <Toggle key={k} label={l} description={d} checked={prefs[k] as boolean} onChange={(v) => set(k, v as never)} />)}
     </Card>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Bell, Bookmark, Briefcase, Calendar, Compass, Home, Layers, MessageCircle, Play, Settings, User, Users } from "lucide-react";
+import { Bell, Bookmark, Briefcase, Calendar, ChartNoAxesCombined, Compass, Home, Layers, MessageCircle, Network, Play, Settings, User, Users, Video } from "lucide-react";
 
 const icons = {
   home: Home,
@@ -9,8 +9,11 @@ const icons = {
   bell: Bell,
   bookmark: Bookmark,
   calendar: Calendar,
+  video: Video,
+  network: Network,
   play: Play,
   briefcase: Briefcase,
+  chart: ChartNoAxesCombined,
   user: User,
   settings: Settings,
 } as const;

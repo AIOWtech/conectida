@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bookmark, Flag, Link2, MessageCircle, MoreHorizontal, Repeat2, Share2, SmilePlus, Trash2, UserCheck, UserPlus, Megaphone, HelpCircle, FileText, ExternalLink } from "lucide-react";
+import { Bookmark, Flag, Link2, MessageCircle, MoreHorizontal, Repeat2, Share2, SmilePlus, Trash2, UserCheck, UserPlus, Megaphone, HelpCircle, FileText, ExternalLink, Languages } from "lucide-react";
 import { Avatar, VerifiedBadge } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -99,6 +99,8 @@ export function PostCard({ post: initial, onDeleted, defaultOpen }: { post: Post
   const [post, setPost] = useState(initial);
   const [showComments, setShowComments] = useState(!!defaultOpen);
   const [report, setReport] = useState<ReportTarget | null>(null);
+  const [translatedBody, setTranslatedBody] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
   const mine = post.author_id === me.id;
   const myReaction = REACTIONS.find((r) => r.kind === post.my_reaction);
 
@@ -149,6 +151,20 @@ export function PostCard({ post: initial, onDeleted, defaultOpen }: { post: Post
       toast(errorMessage(error), "error");
       setPost(initial);
     }
+  }
+
+  async function translatePost() {
+    if (translatedBody) { setTranslatedBody(null); return; }
+    const target = (navigator.language || "en").split("-")[0].toLowerCase();
+    if (!post.body.trim()) return;
+    setTranslating(true);
+    try {
+      const response = await fetch("/api/translate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: post.body, target }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Translation failed.");
+      setTranslatedBody(data.translation);
+    } catch (e) { toast(e instanceof Error ? e.message : "Could not translate this post.", "error"); }
+    finally { setTranslating(false); }
   }
 
   async function share() {
@@ -214,7 +230,7 @@ export function PostCard({ post: initial, onDeleted, defaultOpen }: { post: Post
         ) : (
           <PostContent post={post} full={defaultOpen} />
         )}
-        {post.kind === "poll" && post.options.length > 0 && <Poll post={post} onVote={vote} isAuthor={mine} />}
+        {post.kind === "poll" && post.options.length > 0 && <Poll post={post} onVote={vote} isAuthor={mine} />}\n        {translatedBody && <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-3"><p className="mb-1 text-xs font-semibold text-primary">Translated · {navigator.language || "your language"}</p><p className="whitespace-pre-wrap text-sm leading-relaxed">{translatedBody}</p></div>}
       </div>
 
       {(post.reaction_count > 0 || post.comment_count > 0 || post.repost_count > 0) && (
@@ -242,7 +258,7 @@ export function PostCard({ post: initial, onDeleted, defaultOpen }: { post: Post
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => setShowComments((s) => !s)} aria-expanded={showComments}><MessageCircle /><span className="hidden sm:inline">Comment</span></Button>
+        <Button variant="ghost" size="sm" onClick={() => setShowComments((s) => !s)} aria-expanded={showComments}><MessageCircle /><span className="hidden sm:inline">Comment</span></Button>\n        {post.body.trim() && <Button variant="ghost" size="sm" onClick={translatePost} loading={translating} aria-label={translatedBody ? "Show original post" : "Translate post"}><Languages /><span className="hidden sm:inline">{translatedBody ? "Original" : "Translate"}</span></Button>}
         <Button variant="ghost" size="sm" onClick={toggleRepost} aria-pressed={!!post.my_repost} className={cn(post.my_repost && "text-primary")}><Repeat2 /><span className="hidden sm:inline">{post.my_repost ? "Reposted" : "Repost"}</span></Button>
         <Button variant="ghost" size="sm" onClick={share}><Share2 /><span className="hidden sm:inline">Share</span></Button>
         <Button variant="ghost" size="icon-sm" onClick={toggleSave} aria-pressed={!!post.saved} aria-label={post.saved ? "Remove bookmark" : "Bookmark"} className={cn(post.saved && "text-accent")}><Bookmark className={cn(post.saved && "fill-current")} /></Button>
