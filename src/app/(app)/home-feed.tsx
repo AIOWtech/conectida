@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Compass, Users } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/states";
 import { Feed } from "@/components/feed/feed";
@@ -23,6 +24,7 @@ const EMPTY: Record<Tab, React.ReactNode> = {
 export function HomeFeed() {
   const [tab, setTab] = useState<Tab>("for-you");
   const [refresh, setRefresh] = useState(0);
+  const [sort, setSort] = useState<"recent" | "top">("recent");
 
   useEffect(() => {
     const on = () => setRefresh((n) => n + 1);
@@ -42,7 +44,19 @@ export function HomeFeed() {
           <TabsTrigger value="trending">Trending</TabsTrigger>
         </TabsList>
       </Tabs>
-      <Feed key={tab} query={{ tab }} empty={EMPTY[tab]} refreshKey={refresh} />
+      <div className="flex items-center justify-between gap-3 px-1">
+        <p className="text-xs text-muted-foreground">Choose how your feed is ranked.</p>
+        {tab === "for-you" && (
+          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            Sort
+            <Select aria-label="Sort your For You feed" value={sort} onChange={(e) => setSort(e.target.value as "recent" | "top")} className="h-9 w-36">
+              <option value="recent">Most recent</option>
+              <option value="top">Top engagement</option>
+            </Select>
+          </label>
+        )}
+      </div>
+      <Feed key={`${tab}-${sort}`} query={{ tab, ...(tab === "for-you" && sort === "top" ? { sort: "top" as const } : {}) }} empty={EMPTY[tab]} refreshKey={refresh} />
     </div>
   );
 }
