@@ -67,6 +67,8 @@ export const NAV_ITEMS = [
   { href: "/notifications", label: "Notifications", icon: "bell" },
   { href: "/saved", label: "Saved posts", icon: "bookmark" },
   { href: "/events", label: "Events", icon: "calendar" },
+  { href: "/live", label: "Live Sessions", icon: "video" },
+  { href: "/crossconnect", label: "CrossConnect", icon: "network" },
   { href: "/videos", label: "Videos", icon: "play" },
   { href: "/jobs", label: "Jobs & opportunities", icon: "briefcase" },
   { href: "/creator-studio", label: "Creator Studio", icon: "chart" },
