@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   tabIndicator: { height: 3, width: 22, borderRadius: 3, backgroundColor: BRAND, marginTop: 8 },
   feed: { padding: 14, paddingBottom: 35 },
   composerCard: { backgroundColor: "#FFFFFF", borderRadius: 17, padding: 16, marginBottom: 13, borderWidth: 1, borderColor: "#ECEFF5" },
-  sectionTitle: { color: INK, fontSize: 18, fontWeight: "750", marginBottom: 12 },
+  sectionTitle: { color: INK, fontSize: 18, fontWeight: "700", marginBottom: 12 },
   composerInput: { minHeight: 76, color: INK, fontSize: 14, textAlignVertical: "top", paddingTop: 10 },
   composerFooter: { borderTopWidth: 1, borderTopColor: "#F0F1F5", paddingTop: 11, flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   mutedSmall: { color: MUTED, fontSize: 11 },
