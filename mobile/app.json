@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Conectida",
+    "slug": "conectida",
+    "scheme": "conectida",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aiowtech.conectida"
+    },
+    "android": {
+      "package": "com.aiowtech.conectida",
+      "adaptiveIcon": {
+        "backgroundColor": "#101827"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "SET_AFTER_CREATING_EAS_PROJECT"
+      }
+    }
+  }
+}
