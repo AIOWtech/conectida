@@ -2,6 +2,7 @@
   "expo": {
     "name": "Conectida",
     "slug": "conectida",
+    "owner": "aiowtech",
     "scheme": "conectida",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -21,7 +22,7 @@
     "plugins": [],
     "extra": {
       "eas": {
-        "projectId": "SET_AFTER_CREATING_EAS_PROJECT"
+        "projectId": "d2531b52-5d37-4c90-a9c0-22ae156225a1"
       }
     }
   }
