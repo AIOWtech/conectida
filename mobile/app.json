@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Conectida",
+    "slug": "conectida",
+    "owner": "aiowtech",
+    "scheme": "conectida",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aiowtech.conectida"
+    },
+    "android": {
+      "package": "com.aiowtech.conectida",
+      "adaptiveIcon": {
+        "backgroundColor": "#101827"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "2c1edefd-5b04-4e5a-bdbe-7a289b0b9e3c"
+      }
+    }
+  }
+}
