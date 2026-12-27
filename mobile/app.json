@@ -16,8 +16,7 @@
       "package": "com.aiowtech.conectida",
       "adaptiveIcon": {
         "backgroundColor": "#101827"
-      },
-      "edgeToEdgeEnabled": true
+      }
     },
     "plugins": [],
     "extra": {
