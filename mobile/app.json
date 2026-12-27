@@ -13,6 +13,10 @@
     },
     "android": {
       "package": "com.aiowtech.conectida",
+      "statusBar": {
+        "backgroundColor": "#fbfaf6",
+        "barStyle": "dark-content"
+      },
       "adaptiveIcon": {
         "backgroundColor": "#101827"
       }
