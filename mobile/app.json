@@ -17,6 +17,10 @@
         "backgroundColor": "#101827"
       }
     },
+    "androidStatusBar": {
+      "backgroundColor": "#fbfaf6",
+      "barStyle": "dark-content"
+    },
     "plugins": [],
     "extra": {
       "eas": {
