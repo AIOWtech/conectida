@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   BackHandler,
@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 import { WebView } from "react-native-webview";
-import type { WebViewNavigation } from "react-native-webview";
 
 const CONECTIDA_URL = "https://conectida.vercel.app";
 
@@ -20,10 +19,6 @@ export default function App() {
   const canGoBackRef = useRef(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-
-  const handleNavigationChange = useCallback((navigation: WebViewNavigation) => {
-    canGoBackRef.current = navigation.canGoBack;
-  }, []);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -74,7 +69,9 @@ export default function App() {
               setLoadError(true);
             }
           }}
-          onNavigationStateChange={handleNavigationChange}
+          onNavigationStateChange={(navigation) => {
+            canGoBackRef.current = navigation.canGoBack;
+          }}
           onShouldStartLoadWithRequest={(request) => {
             if (request.url.startsWith("https://") || request.url.startsWith("http://")) {
               return true;
@@ -142,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fbfaf6",
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "#fbfaf6",
@@ -154,7 +151,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   errorOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
