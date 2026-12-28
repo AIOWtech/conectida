@@ -15,7 +15,8 @@
     "android": {
       "package": "com.aiowtech.conectida",
       "adaptiveIcon": {
-        "backgroundColor": "#101827"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f5c4d"
       },
       "edgeToEdgeEnabled": true
     },
@@ -24,6 +25,7 @@
       "eas": {
         "projectId": "2c1edefd-5b04-4e5a-bdbe-7a289b0b9e3c"
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
