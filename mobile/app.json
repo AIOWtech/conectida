@@ -18,8 +18,8 @@
       }
     },
     "androidStatusBar": {
-      "backgroundColor": "#fbfaf6",
-      "barStyle": "dark-content"
+      "backgroundColor": "#003f35",
+      "barStyle": "light-content"
     },
     "plugins": [],
     "extra": {
