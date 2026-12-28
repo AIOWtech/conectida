@@ -45,6 +45,7 @@ export default async function LandingPage() {
         <Logo className="[&_span]:text-[#183b32]" />
         <nav aria-label="Main navigation" className="flex items-center gap-3 sm:gap-7">
           <a href="#why-conectida" className="hidden text-sm font-semibold text-[#52645d] transition hover:text-[#0f5c4d] sm:inline">Why Conectida</a>
+          <Link href="/download" className="hidden text-sm font-bold text-[#0f725b] transition hover:text-[#124d42] sm:inline">Download app</Link>
           <Link href="/sign-in" className="rounded-full px-3 py-2 text-sm font-bold transition hover:bg-[#e9eee8] sm:px-4">Sign in</Link>
           <Link href="/sign-up" className="rounded-full bg-[#0f5c4d] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#124d42] sm:px-5">
             Get started <ArrowRight className="ml-1 inline size-4" />
@@ -189,9 +190,14 @@ export default async function LandingPage() {
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#c5dfc9]">One world. Every voice.</p>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-[-0.04em] sm:text-5xl">Your next chapter starts with a connection.</h2>
             <p className="mx-auto mt-5 max-w-lg text-sm leading-6 text-white/75 sm:text-base">Join a global community built for sharing, discovering, and growing—together.</p>
-            <Link href="/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#f1c45f] px-7 py-4 text-sm font-extrabold text-[#3d361e] transition hover:-translate-y-0.5 hover:bg-[#f5cf7a]">
-              Join Conectida <ArrowRight className="size-4" />
-            </Link>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f1c45f] px-7 py-4 text-sm font-extrabold text-[#3d361e] transition hover:-translate-y-0.5 hover:bg-[#f5cf7a]">
+                Join Conectida <ArrowRight className="size-4" />
+              </Link>
+              <Link href="/download" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 px-7 py-4 text-sm font-bold text-white transition hover:bg-white/10">
+                Download the app <ArrowDownRight className="size-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -199,6 +205,7 @@ export default async function LandingPage() {
       <footer className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 border-t border-[#e6e9df] px-5 py-7 text-sm text-[#748178] sm:flex-row sm:px-8 lg:px-12">
         <Logo className="[&_span]:text-[#315445]" />
         <p>One world. Every voice. Unlimited connections.</p>
+        <Link href="/download" className="font-semibold text-[#0f725b] hover:underline">Download app</Link>
         <p>© {new Date().getFullYear()} Conectida</p>
       </footer>
     </main>
