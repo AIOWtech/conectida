@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
+  Animated,
   BackHandler,
   Linking,
   Pressable,
@@ -14,10 +14,48 @@ import { WebView } from "react-native-webview";
 
 const CONECTIDA_URL = "https://conectida.vercel.app";
 
+function ConectidaLoader() {
+  const rotation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.timing(rotation, {
+        toValue: 1,
+        duration: 1250,
+        useNativeDriver: true,
+      }),
+    );
+
+    animation.start();
+    return () => animation.stop();
+  }, [rotation]);
+
+  const spin = rotation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["45deg", "405deg"],
+  });
+
+  return (
+    <View style={styles.loadingOverlay}>
+      <View style={styles.logoTile}>
+        <View style={styles.logoRing} />
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.orbit, { transform: [{ rotate: spin }] }]}
+        >
+          <View style={styles.orbitDot} />
+        </Animated.View>
+      </View>
+      <Text style={styles.loadingText}>Loading Conectida…</Text>
+    </View>
+  );
+}
+
 export default function App() {
   const webViewRef = useRef<WebView>(null);
   const canGoBackRef = useRef(false);
   const [loading, setLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -40,7 +78,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" backgroundColor="#003f35" />
       <View style={styles.container}>
         <WebView
           ref={webViewRef}
@@ -55,10 +93,15 @@ export default function App() {
           allowsBackForwardNavigationGestures
           pullToRefreshEnabled
           onLoadStart={() => {
-            setLoading(true);
             setLoadError(false);
+            // Only cover the WebView during the first page load. Later in-app
+            // navigation should not bring the native splash back over the page.
+            if (!hasLoadedOnce) setLoading(true);
           }}
-          onLoadEnd={() => setLoading(false)}
+          onLoadEnd={() => {
+            setHasLoadedOnce(true);
+            setLoading(false);
+          }}
           onError={() => {
             setLoading(false);
             setLoadError(true);
@@ -79,13 +122,6 @@ export default function App() {
             Linking.openURL(request.url).catch(() => undefined);
             return false;
           }}
-          renderLoading={() => (
-            <View style={styles.loading}>
-              <ActivityIndicator size="large" color="#0f5c4d" />
-              <Text style={styles.loadingText}>Loading Conectida…</Text>
-            </View>
-          )}
-          startInLoadingState
           cacheEnabled
           mixedContentMode="never"
           allowsInlineMediaPlayback
@@ -93,17 +129,13 @@ export default function App() {
           applicationNameForUserAgent="ConectidaAndroid"
         />
 
-        {loading && !loadError && (
-          <View pointerEvents="none" style={styles.loadingOverlay}>
-            <ActivityIndicator size="large" color="#0f5c4d" />
-            <Text style={styles.loadingText}>Loading Conectida…</Text>
-          </View>
-        )}
+        {loading && !loadError && <ConectidaLoader />}
 
         {loadError && (
           <View style={styles.errorOverlay}>
-            <View style={styles.logoMark}>
-              <Text style={styles.logoLetter}>C</Text>
+            <View style={styles.logoTileSmall}>
+              <View style={styles.logoRingSmall} />
+              <View style={styles.logoDotSmall} />
             </View>
             <Text style={styles.errorTitle}>Couldn't load Conectida</Text>
             <Text style={styles.errorMessage}>
@@ -122,63 +154,109 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#fbfaf6",
+    backgroundColor: "#003f35",
   },
   container: {
     flex: 1,
-    backgroundColor: "#fbfaf6",
+    backgroundColor: "#003f35",
   },
   webView: {
     flex: 1,
-    backgroundColor: "#fbfaf6",
-  },
-  loading: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
     backgroundColor: "#fbfaf6",
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#fbfaf6",
+    backgroundColor: "#003f35",
+  },
+  logoTile: {
+    width: 280,
+    height: 280,
+    maxWidth: "78%",
+    maxHeight: "78%",
+    borderRadius: 66,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#00745d",
+    shadowColor: "#00a982",
+    shadowOpacity: 0.28,
+    shadowRadius: 34,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 14,
+  },
+  logoRing: {
+    position: "absolute",
+    width: 178,
+    height: 178,
+    borderRadius: 89,
+    borderWidth: 21,
+    borderColor: "#ffffff",
+  },
+  orbit: {
+    position: "absolute",
+    width: 210,
+    height: 210,
+    alignItems: "center",
+  },
+  orbitDot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#ffb000",
+    marginTop: 0,
+    shadowColor: "#ffb000",
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 5,
   },
   loadingText: {
-    marginTop: 12,
-    color: "#52645d",
+    marginTop: 30,
+    color: "#e8f5ef",
     fontSize: 14,
     fontWeight: "600",
+    letterSpacing: 0.3,
   },
   errorOverlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
-    backgroundColor: "#fbfaf6",
+    backgroundColor: "#003f35",
   },
-  logoMark: {
+  logoTileSmall: {
     width: 58,
     height: 58,
     borderRadius: 19,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#0f5c4d",
+    backgroundColor: "#00745d",
     marginBottom: 20,
   },
-  logoLetter: {
-    color: "#ffffff",
-    fontSize: 30,
-    fontWeight: "800",
+  logoRingSmall: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 5,
+    borderColor: "#ffffff",
+  },
+  logoDotSmall: {
+    position: "absolute",
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: "#ffb000",
+    top: 9,
+    right: 9,
   },
   errorTitle: {
-    color: "#183b32",
+    color: "#ffffff",
     fontSize: 21,
     fontWeight: "800",
     textAlign: "center",
   },
   errorMessage: {
-    color: "#68776f",
+    color: "#c4d8d0",
     fontSize: 14,
     lineHeight: 21,
     textAlign: "center",
@@ -190,12 +268,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 24,
-    backgroundColor: "#0f5c4d",
+    backgroundColor: "#ffb000",
     paddingHorizontal: 24,
     marginTop: 24,
   },
   retryText: {
-    color: "#ffffff",
+    color: "#173c32",
     fontSize: 14,
     fontWeight: "800",
   },
