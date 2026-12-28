@@ -5,11 +5,11 @@ import {
   Linking,
   Pressable,
   SafeAreaView,
-  StatusBar,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+import { StatusBar } from "expo-status-bar";
 import { WebView } from "react-native-webview";
 
 const CONECTIDA_URL = "https://conectida.vercel.app";
@@ -78,7 +78,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" backgroundColor="#003f35" />
+      <StatusBar style="light" />
       <View style={styles.container}>
         <WebView
           ref={webViewRef}
