@@ -40,6 +40,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate Android and app icon PNG assets
+        run: npm run generate-icons
       - name: Validate Expo project
         run: npx expo-doctor
       - name: Start EAS cloud build
