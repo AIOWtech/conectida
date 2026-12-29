@@ -12,7 +12,11 @@ Next.js 15 (App Router) · React 18 · TypeScript · Tailwind CSS · Radix UI ·
 4. `npm install` then `npm run dev`.
 5. Deploy to Vercel with the same environment variables.
 
-Optional: set `ANTHROPIC_API_KEY` (server only) to enable Conectida AI. Without it the AI panel says it is not configured. AI output is always an editable draft; nothing is published without the user pressing Post.
+## Conectida AI
+
+Conectida AI uses the OpenRouter chat completions API. Add the server-only `OPENROUTER_API_KEY` environment variable in Vercel to enable it. The default `OPENROUTER_MODEL=openrouter/free` automatically selects an available free model; you can override it with another model ID supported by your OpenRouter account. Never expose the key with a `NEXT_PUBLIC_` prefix. Free model availability, rate limits and context limits are controlled by OpenRouter and can change.
+
+AI output is always an editable draft; nothing is published without the user pressing Post. AI remains available to Premium and Premium Plus subscribers, with an app-level limit of 50 requests per user per day.
 
 ## What is included
 
@@ -30,8 +34,8 @@ Optional: set `ANTHROPIC_API_KEY` (server only) to enable Conectida AI. Without 
 
 - There is no seed or demo data. Every list shows a real empty state until people use the app.
 - All access control is enforced by Postgres row level security in `supabase/schema.sql`. The anon key is public by design; the AI key never reaches the browser.
-- Run `select purge_expired_stories();` on a Supabase cron schedule to clear old stories.
-- Verified here: syntax of all source files and that every import resolves. A full `next build` and a live Supabase run were not possible in this environment, so run `npm run typecheck` and `npm run build` after installing.
+- Run `select purge_expired_stories();\` on a Supabase cron schedule to clear old stories.
+- Run `npm run typecheck` and `npm run build` after installing dependencies.
 
 ## Memberships and Stripe billing
 
