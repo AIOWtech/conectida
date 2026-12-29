@@ -34,7 +34,7 @@ AI output is always an editable draft; nothing is published without the user pre
 
 - There is no seed or demo data. Every list shows a real empty state until people use the app.
 - All access control is enforced by Postgres row level security in `supabase/schema.sql`. The anon key is public by design; the AI key never reaches the browser.
-- Run `select purge_expired_stories();\` on a Supabase cron schedule to clear old stories.
+- Run `select purge_expired_stories();` on a Supabase cron schedule to clear old stories.
 - Run `npm run typecheck` and `npm run build` after installing dependencies.
 
 ## Memberships and Stripe billing
