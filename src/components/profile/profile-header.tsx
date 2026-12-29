@@ -77,7 +77,7 @@ export function ProfileHeader({ profile, isMe, counts, following, connection, bl
               <>
                 <FollowButton userId={profile.id} initialFollowing={following} size="md" onChange={(f) => setFollowers((n) => n + (f ? 1 : -1))} />
                 {profile.account_type !== "organisation" && <ConnectButton userId={profile.id} initial={connection.state} connectionId={connection.id} size="md" />}
-                <Button variant="outline" size="icon" aria-label="Send message" onClick={message} loading={messaging}><MessageCircle className="size-4" /></Button>
+                {profile.is_verified && !me.is_verified ? <span className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">Premium required to message</span> : <Button variant="outline" size="icon" aria-label="Send message" onClick={message} loading={messaging}><MessageCircle className="size-4" /></Button>}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild><Button variant="outline" size="icon" aria-label="More options"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
                   <DropdownMenuContent>
