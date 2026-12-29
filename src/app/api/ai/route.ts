@@ -4,7 +4,7 @@ import { aiRequestSchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
+const MODEL = process.env.OPENROUTER_MODEL || "openrouter/free";
 const DAILY_LIMIT = 50;
 
 const SYSTEM = `You are Conectida AI, an assistant inside the Conectida social network. Be concise, warm and practical.
@@ -24,8 +24,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Conectida AI is a Premium feature. Choose a plan to unlock it.", code: "upgrade_required" }, { status: 403 });
   }
 
-  const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return NextResponse.json({ error: "Conectida AI is not configured yet. Add ANTHROPIC_API_KEY on the server to enable it.", code: "not_configured" }, { status: 503 });
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return NextResponse.json({ error: "Conectida AI is not configured yet. Add OPENROUTER_API_KEY on the server to enable it.", code: "not_configured" }, { status: 503 });
 
   const parsed = aiRequestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
@@ -83,14 +83,38 @@ export async function POST(req: Request) {
   }
 
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 600, system: SYSTEM, messages: [{ role: "user", content: prompt }] }),
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${key}`,
+        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL || "https://conectida.vercel.app",
+        "X-Title": "Conectida",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 600,
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: prompt },
+        ],
+      }),
     });
-    if (!res.ok) return NextResponse.json({ error: "The AI service could not respond. Please try again." }, { status: 502 });
+
+    if (!res.ok) {
+      const errorBody = await res.json().catch(() => null);
+      console.error("OpenRouter request failed:", res.status, errorBody?.error?.message ?? "Unknown provider error");
+      return NextResponse.json({ error: "The AI service could not respond. Please try again." }, { status: 502 });
+    }
+
     const json = await res.json();
-    const out = (json.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n").trim();
+    const content = json.choices?.[0]?.message?.content;
+    const out = (typeof content === "string"
+      ? content
+      : Array.isArray(content)
+        ? content.filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n")
+        : "").trim();
+
     if (!out) return NextResponse.json({ error: "The AI returned an empty answer. Try rephrasing." }, { status: 502 });
     await supabase.from("ai_usage").insert({ user_id: user.id, action });
     return NextResponse.json({ text: out });
