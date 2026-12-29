@@ -43,6 +43,10 @@ export function NewConversationDialog({ onClose }: { onClose: () => void }) {
   const toggle = (p: PersonLite) => setPicked((l) => (l.some((x) => x.id === p.id) ? l.filter((x) => x.id !== p.id) : [...l, p].slice(0, 20)));
 
   async function start() {
+    if (picked.length === 1 && picked[0].is_verified && !me.is_verified) {
+      setError("Free accounts cannot message verified accounts. Upgrade to Premium to send a direct message.");
+      return;
+    }
     setError(null);
     setBusy(true);
     const supabase = getBrowserClient();
@@ -78,6 +82,7 @@ export function NewConversationDialog({ onClose }: { onClose: () => void }) {
               );
             })}
           </ul>
+          {picked.length === 1 && picked[0].is_verified && !me.is_verified && <p className="text-xs text-amber-600">Free accounts can’t send direct messages to verified accounts. Premium members can message everyone.</p>}
           <FieldError message={error} />
         </DialogBody>
         <DialogFooter><Button variant="ghost" onClick={onClose}>Cancel</Button><Button onClick={start} loading={busy} disabled={picked.length === 0}>{picked.length > 1 ? "Create group" : "Message"}</Button></DialogFooter>
