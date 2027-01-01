@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Post } from "@/lib/types";
+import { profileOrFormerMember } from "@/lib/data/people";
 
 const AUTHOR = "id, username, display_name, avatar_url, is_verified, account_type, profession";
 
@@ -35,12 +36,23 @@ export type FeedQuery = {
 
 /** Normalise nested arrays/objects PostgREST returns, sort media and poll options. */
 function normalise(rows: any[]): Post[] {
-  return rows.map((r) => ({
-    ...r,
-    media: [...(r.media ?? [])].sort((a: any, b: any) => a.position - b.position),
-    options: [...(r.options ?? [])].sort((a: any, b: any) => a.position - b.position),
-    original: r.original ?? null,
-  })) as Post[];
+  return rows.map((r) => {
+    const original = r.original
+      ? {
+          ...r.original,
+          author: profileOrFormerMember(r.original.author, r.original.author_id),
+          media: [...(r.original.media ?? [])].sort((a: any, b: any) => a.position - b.position),
+        }
+      : null;
+
+    return {
+      ...r,
+      author: profileOrFormerMember(r.author, r.author_id),
+      media: [...(r.media ?? [])].sort((a: any, b: any) => a.position - b.position),
+      options: [...(r.options ?? [])].sort((a: any, b: any) => a.position - b.position),
+      original,
+    };
+  }) as Post[];
 }
 
 /** Adds the signed-in user's reaction, bookmark, poll vote and follow state to a page of posts. */
