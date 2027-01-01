@@ -37,19 +37,27 @@ export type FeedQuery = {
 /** Normalise nested arrays/objects PostgREST returns, sort media and poll options. */
 function normalise(rows: any[]): Post[] {
   return rows.map((r) => {
-    const original = r.original
+    const originalRow = Array.isArray(r.original) ? r.original[0] : r.original;
+    const original = originalRow && typeof originalRow === "object"
       ? {
-          ...r.original,
-          author: profileOrFormerMember(r.original.author, r.original.author_id),
-          media: [...(r.original.media ?? [])].sort((a: any, b: any) => a.position - b.position),
+          ...originalRow,
+          author: profileOrFormerMember(originalRow.author, originalRow.author_id),
+          media: (Array.isArray(originalRow.media) ? originalRow.media : [])
+            .filter((item: unknown) => item && typeof item === "object")
+            .sort((a: any, b: any) => a.position - b.position),
         }
       : null;
 
     return {
       ...r,
       author: profileOrFormerMember(r.author, r.author_id),
-      media: [...(r.media ?? [])].sort((a: any, b: any) => a.position - b.position),
-      options: [...(r.options ?? [])].sort((a: any, b: any) => a.position - b.position),
+      body: typeof r.body === "string" ? r.body : "",
+      media: (Array.isArray(r.media) ? r.media : [])
+        .filter((item: unknown) => item && typeof item === "object")
+        .sort((a: any, b: any) => a.position - b.position),
+      options: (Array.isArray(r.options) ? r.options : [])
+        .filter((option: unknown) => option && typeof option === "object")
+        .sort((a: any, b: any) => a.position - b.position),
       original,
     };
   }) as Post[];
