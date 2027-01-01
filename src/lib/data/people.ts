@@ -1,5 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ConnectionState } from "@/components/social/connect-button";
+import type { PersonLite } from "@/lib/types";
+
+export function profileOrFormerMember(profile: PersonLite | null | undefined, id: string): PersonLite {
+  return profile ?? {
+    id,
+    username: "",
+    display_name: "Former member",
+    avatar_url: null,
+    is_verified: false,
+    account_type: "personal",
+  };
+}
 
 /** Map of userId -> connection state with the viewer, for a set of users. */
 export async function connectionStates(supabase: SupabaseClient, me: string, ids: string[]) {

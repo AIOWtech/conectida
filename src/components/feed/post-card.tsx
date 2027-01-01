@@ -24,16 +24,23 @@ const KIND_BADGE: Record<string, { label: string; icon: React.ReactNode } | unde
 };
 
 function Author({ post, actions }: { post: Pick<Post, "author" | "created_at" | "author_id"> & { community?: Post["community"] }; actions?: React.ReactNode }) {
+  const authorName = post.author.display_name || "Former member";
   return (
     <div className="flex items-center gap-3">
-      <Link href={`/profile/${post.author.username}`} className="shrink-0"><Avatar src={post.author.avatar_url} name={post.author.display_name} /></Link>
+      {post.author.username ? (
+        <Link href={`/profile/${post.author.username}`} className="shrink-0"><Avatar src={post.author.avatar_url} name={authorName} /></Link>
+      ) : (
+        <Avatar src={post.author.avatar_url} name={authorName} />
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1 text-sm font-semibold">
-          <Link href={`/profile/${post.author.username}`} className="truncate hover:underline">{post.author.display_name}</Link>
+          {post.author.username
+            ? <Link href={`/profile/${post.author.username}`} className="truncate hover:underline">{authorName}</Link>
+            : <span className="truncate">{authorName}</span>}
           {post.author.is_verified && <VerifiedBadge />}
         </div>
         <p className="truncate text-xs text-muted-foreground">
-          @{post.author.username} · {timeAgo(post.created_at)}
+          {post.author.username ? `@${post.author.username}` : "Account unavailable"} · {timeAgo(post.created_at)}
           {post.community && <> · <Link href={`/communities/${post.community.slug}`} className="font-medium text-primary hover:underline">{post.community.name}</Link></>}
         </p>
       </div>

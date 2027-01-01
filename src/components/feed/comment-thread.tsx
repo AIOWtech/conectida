@@ -12,6 +12,7 @@ import { ReportDialog, type ReportTarget } from "@/components/social/report-dial
 import { RichText } from "./rich-text";
 import { useViewer } from "@/hooks/use-viewer";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { profileOrFormerMember } from "@/lib/data/people";
 import { cn, errorMessage, timeAgo } from "@/lib/utils";
 import type { Comment } from "@/lib/types";
 
@@ -48,7 +49,10 @@ export function CommentThread({ postId, communityId, onCountChange }: { postId: 
       .order("created_at", { ascending: true })
       .limit(300);
     if (error) return setError(true);
-    const rows = (data ?? []) as unknown as Comment[];
+    const rows = (data ?? []).map((row) => ({
+      ...row,
+      author: profileOrFormerMember(row.author, row.author_id),
+    })) as Comment[];
     const ids = rows.map((r) => r.id);
     const { data: mine } = ids.length ? await supabase.from("reactions").select("comment_id").eq("user_id", me.id).in("comment_id", ids) : { data: [] as { comment_id: string }[] };
     const liked = new Set((mine ?? []).map((m) => m.comment_id));
@@ -107,14 +111,21 @@ export function CommentThread({ postId, communityId, onCountChange }: { postId: 
   }
 
   function renderNode(n: Node, depth: number) {
+    const authorName = n.author.display_name || "Former member";
     return (
       <li key={n.id} className="relative">
         <div className="flex gap-2.5">
-          <Link href={`/profile/${n.author.username}`} className="shrink-0"><Avatar size="sm" src={n.author.avatar_url} name={n.author.display_name} /></Link>
+          {n.author.username ? (
+            <Link href={`/profile/${n.author.username}`} className="shrink-0"><Avatar size="sm" src={n.author.avatar_url} name={authorName} /></Link>
+          ) : (
+            <Avatar size="sm" src={n.author.avatar_url} name={authorName} />
+          )}
           <div className="min-w-0 flex-1">
             <div className="rounded-2xl bg-muted px-3.5 py-2">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <Link href={`/profile/${n.author.username}`} className="flex items-center gap-1 text-sm font-semibold hover:underline">{n.author.display_name}{n.author.is_verified && <VerifiedBadge className="size-3.5" />}</Link>
+                {n.author.username
+                  ? <Link href={`/profile/${n.author.username}`} className="flex items-center gap-1 text-sm font-semibold hover:underline">{authorName}{n.author.is_verified && <VerifiedBadge className="size-3.5" />}</Link>
+                  : <span className="flex items-center gap-1 text-sm font-semibold">{authorName}</span>}
                 <span className="text-xs text-muted-foreground">{timeAgo(n.created_at)}</span>
               </div>
               <RichText text={n.body} className="text-sm" />
