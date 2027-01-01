@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, PostSkeleton } from "@/components/ui/states";
 import { PostCard } from "./post-card";
+import { PostCardBoundary } from "./post-card-boundary";
 import { useViewer } from "@/hooks/use-viewer";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { fetchPosts, type FeedQuery } from "@/lib/data/posts";
@@ -70,7 +71,9 @@ export function Feed({
   return (
     <div className="space-y-3">
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} onDeleted={(id) => setPosts((list) => list.filter((x) => x.id !== id))} />
+        <PostCardBoundary key={p.id}>
+          <PostCard post={p} onDeleted={(id) => setPosts((list) => list.filter((x) => x.id !== id))} />
+        </PostCardBoundary>
       ))}
       {cursor && <div ref={sentinel} className="h-px" />}
       {loadingMore && <PostSkeleton />}
